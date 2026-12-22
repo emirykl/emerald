@@ -61,3 +61,13 @@ test("a visitor can cancel only an open scan", async () => {
   expect((await call("POST", `/v1/scans/${runId}/cancel`)).json().status).toBe("cancelled");
   expect((await browser(app)("POST", `/v1/scans/${runId}/cancel`)).statusCode).toBe(404);
 });
+
+test("a broken engine fails the scan and never becomes a balance result", async () => {
+  const app = await start({ engineBin: "/usr/bin/false" });
+  const call = browser(app);
+  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const run = await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
+  expect(run).toMatchObject({ status: "failed", reportId: null });
+  expect(run.errorCode).toBeTruthy();
+  await expect(createEngine("/nowhere").replay("x")).rejects.toThrow();
+});
