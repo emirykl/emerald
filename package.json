@@ -1,0 +1,24 @@
+{
+  "name": "emerald",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "engine": "cargo build --profile cli -p emerald-engine",
+    "dev": "node scripts/dev.mjs",
+    "schema": "pnpm --filter @emerald/sdk generate",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @emerald/web build",
+    "e2e": "pnpm --filter @emerald/web e2e",
+    "testnet:demo": "pnpm --filter @emerald/api testnet:demo",
+    "testnet:smoke": "pnpm --filter @emerald/api testnet:smoke",
+    "report:onchain": "pnpm --filter @emerald/api report:onchain",
+    "mcp": "pnpm --silent --filter @emerald/mcp start"
+  }
+}

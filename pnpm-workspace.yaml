@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - services/*
+  - packages/*
+# esbuild ships its binary as an optional dependency; the script is not needed.
+allowBuilds:
+  esbuild: false
