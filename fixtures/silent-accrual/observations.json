@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "ledger": 10001,
+    "ledgerHash": "a157a2e55740933ff61ffd3dc4bac16f7440e4ce78045e49ecef788f460bdb41",
+    "networkId": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+    "tokenId": "CDNSXZXWWKCEGN5QZQAWYRIRPNKNCQPADN6CBKAHAYLRVS2IY4JMOJE5",
+    "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+    "balanceRaw": "1000",
+    "decimals": 0,
+    "observedAt": "2026-12-22T09:00:05Z",
+    "source": "fixture",
+    "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+  },
+  "checkpoints": [
+    {
+      "ledger": 10002,
+      "ledgerHash": "29970a34c4df52cd41a8ac88743b4f2bc5bc8547bda98629b01463943d80d5f0",
+      "networkId": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+      "tokenId": "CDNSXZXWWKCEGN5QZQAWYRIRPNKNCQPADN6CBKAHAYLRVS2IY4JMOJE5",
+      "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+      "balanceRaw": "800",
+      "decimals": 0,
+      "observedAt": "2026-12-22T09:00:10Z",
+      "source": "fixture",
+      "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+    },
+    {
+      "ledger": 10003,
+      "ledgerHash": "03e70abb34cb951feb2871c7f6c0c6ab59084104fd57a2b5e0bc7f4b88aaf6c7",
+      "networkId": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+      "tokenId": "CDNSXZXWWKCEGN5QZQAWYRIRPNKNCQPADN6CBKAHAYLRVS2IY4JMOJE5",
+      "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+      "balanceRaw": "950",
+      "decimals": 0,
+      "observedAt": "2026-12-22T09:00:15Z",
+      "source": "fixture",
+      "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+    }
+  ],
+  "observation": {
+    "ledger": 10004,
+    "ledgerHash": "8ae733fbc127714971a1ac940e3c8a495bd71e5055a864e6501e19eac4955b16",
+    "networkId": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+    "tokenId": "CDNSXZXWWKCEGN5QZQAWYRIRPNKNCQPADN6CBKAHAYLRVS2IY4JMOJE5",
+    "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+    "balanceRaw": "850",
+    "decimals": 0,
+    "observedAt": "2026-12-22T09:00:20Z",
+    "source": "fixture",
+    "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+  }
+}

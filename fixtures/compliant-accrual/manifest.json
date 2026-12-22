@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "ruleVersion": "1.0",
+  "engineVersion": "1.0.0",
+  "reportId": "sample-compliant-accrual",
+  "createdAt": "2026-12-22T09:01:00Z",
+  "network": {
+    "id": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+    "passphrase": "Emerald Fixture Network ; December 2026"
+  },
+  "tokenId": "CCRPH5UPYPQLWP4VAJSTQUMWMI7N7E34NO5FHFWUVFNXOJMXUQKOO53I",
+  "tokenLabel": "Emerald LP v2",
+  "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+  "source": {
+    "kind": "fixture",
+    "id": "soroban-test-host"
+  },
+  "coverage": {
+    "fromLedger": 10001,
+    "toLedger": 10004,
+    "sourceOldestLedger": 10000,
+    "sourceLatestLedger": 10004,
+    "complete": true,
+    "gaps": [],
+    "readErrors": []
+  },
+  "scenario": {
+    "id": "compliant-accrual",
+    "contract": "compliant_accrual",
+    "synthetic": true,
+    "inputsDigest": "17c60e82d46ca64c60acf5b38d14bb0b08bba7e795e7c43ac7098c2cd3c665a9",
+    "expectedStatus": "MATCH",
+    "actions": [
+      {
+        "ledger": 10002,
+        "action": "transfer_out",
+        "amountRaw": "200"
+      },
+      {
+        "ledger": 10003,
+        "action": "accrue",
+        "amountRaw": "150"
+      },
+      {
+        "ledger": 10004,
+        "action": "transfer_out",
+        "amountRaw": "100"
+      }
+    ]
+  },
+  "files": [
+    {
+      "order": 1,
+      "name": "report.json",
+      "sha256": "b198626ee6f8f2e6c527ab04e9dae058278ea89a35d34b8c631d00854d49cc39"
+    },
+    {
+      "order": 2,
+      "name": "observations.json",
+      "sha256": "f106320ad2c1fce1bc6dcafd05e1c8a354adc066f847beadce9a647454a7da81"
+    },
+    {
+      "order": 3,
+      "name": "events.ndjson",
+      "sha256": "797138ad36f2f8651be4ce447dfbd99f93400c99d3d37dec046b553f3fd95d27"
+    }
+  ]
+}

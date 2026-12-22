@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0",
+  "ruleVersion": "1.0",
+  "engineVersion": "1.0.0",
+  "reportId": "sample-missing-history",
+  "createdAt": "2026-12-22T09:01:00Z",
+  "network": {
+    "id": "ebf846cf3a4abaf17334a93191122d7f0999998d1b7af600041876d0ee121f7c",
+    "passphrase": "Emerald Fixture Network ; December 2026"
+  },
+  "tokenId": "CBZQSFGJWVWOZSPITVL6QBXRKLFYBNAP5DUKTO7LO7SR232YYQ2XZB3X",
+  "tokenLabel": "Emerald LP v2",
+  "holder": "GAFHV66NAS4Z6WOSFEQRKF7HHATG4GQVFNUOAVCOE3LNGBS2YSSI32R3",
+  "source": {
+    "kind": "fixture",
+    "id": "soroban-test-host"
+  },
+  "coverage": {
+    "fromLedger": 10001,
+    "toLedger": 10004,
+    "sourceOldestLedger": 10000,
+    "sourceLatestLedger": 10004,
+    "complete": false,
+    "gaps": [
+      {
+        "from": 10003,
+        "to": 10003
+      }
+    ],
+    "readErrors": [
+      {
+        "code": "PAGE_MISSING",
+        "detail": "no event page covers ledger 10003"
+      }
+    ]
+  },
+  "scenario": {
+    "id": "missing-history",
+    "contract": "compliant_accrual",
+    "synthetic": true,
+    "inputsDigest": "17c60e82d46ca64c60acf5b38d14bb0b08bba7e795e7c43ac7098c2cd3c665a9",
+    "expectedStatus": "INCONCLUSIVE",
+    "actions": [
+      {
+        "ledger": 10002,
+        "action": "transfer_out",
+        "amountRaw": "200"
+      },
+      {
+        "ledger": 10003,
+        "action": "accrue",
+        "amountRaw": "150"
+      },
+      {
+        "ledger": 10004,
+        "action": "transfer_out",
+        "amountRaw": "100"
+      }
+    ]
+  },
+  "files": [
+    {
+      "order": 1,
+      "name": "report.json",
+      "sha256": "f225329626ba0919568ffa1875285ee1d774ae9e46b0dffe6510ba0c41d71294"
+    },
+    {
+      "order": 2,
+      "name": "observations.json",
+      "sha256": "3e9ba0f04ca69d3378c82f9a28dec7146c71d1046f131d497cb653b480cd7f69"
+    },
+    {
+      "order": 3,
+      "name": "events.ndjson",
+      "sha256": "3599b8feca39ccc2b579a0b84709979093cd461dd923827d31ca90e6553b1519"
+    }
+  ]
+}
