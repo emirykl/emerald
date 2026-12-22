@@ -53,3 +53,14 @@ test("a live reading keeps the balance, the ledger and its hash together", async
     observation: { balanceRaw: "850", decimals: 7, ledger: 500, ledgerHash: "ab".repeat(32), codeHash: null },
   });
 });
+
+test("a balance above the JavaScript safe range arrives unchanged", async () => {
+  const max = 2n ** 127n - 1n;
+  const source = await network({
+    simulateTransaction: { latestLedger: 500, results: [{ xdr: observed({ balance: nativeToScVal(max, { type: "i128" }) }) }] },
+    getHealth: health,
+    getLedgers: ledgers,
+  });
+  const seen = await source.observe(tokenId, holder, context);
+  expect(seen.ok && seen.observation.balanceRaw).toBe(max.toString());
+});
