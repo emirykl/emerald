@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/engine", "contracts/observer", "contracts/registry", "contracts/fixtures/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+soroban-sdk = "=30.1.0"
+stellar-xdr = { version = "=30.0.0", features = ["base64"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+# Builds the native CLI without the size-focused contract profile.
+[profile.cli]
+inherits = "release"
+opt-level = 3
+lto = "thin"
+codegen-units = 8
