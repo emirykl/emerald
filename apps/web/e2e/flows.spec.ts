@@ -202,3 +202,12 @@ test("the proxy refuses forged addresses, large bodies and operator routes", asy
     expect((await request.get(path)).status()).toBe(404);
   }
 });
+
+test("private pages are never cached and static files are", async ({ request }) => {
+  for (const path of ["/scan", "/reports", "/reports/silent-accrual", "/lab", "/api/v1/info", "/api/v1/reports"]) {
+    expect((await request.get(path)).headers()["cache-control"], path).toContain("no-store");
+  }
+  const script = /\/_next\/static\/[^"]+\.js/.exec(await (await request.get("/scan")).text())![0];
+  expect((await request.get(script)).headers()["cache-control"]).toContain("immutable");
+  expect((await request.get("/emerald.jpg")).headers()["cache-control"]).toContain("max-age=86400");
+});

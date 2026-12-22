@@ -36,6 +36,7 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
+      { source: "/emerald.jpg", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },
 };
