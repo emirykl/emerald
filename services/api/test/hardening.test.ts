@@ -81,3 +81,14 @@ test("metrics count runs without naming anyone", async () => {
   expect(metrics.json()).toMatchObject({ runs: 1, completed: 1, failed: 0 });
   expect(metrics.body).not.toContain(recorded("missing-history").holder);
 });
+
+test("wrong settings stop the start", () => {
+  const load = (name: string, value: string) => {
+    vi.stubEnv(name, value);
+    try { return loadConfig(); } finally { vi.unstubAllEnvs(); }
+  };
+  expect(() => load("APP_MODE", "mainnet")).toThrow("APP_MODE");
+  expect(() => load("PORT", "-1")).toThrow("PORT");
+  expect(() => load("MAX_PAGES", "1.5")).toThrow("MAX_PAGES");
+  expect(load("COOKIE_SECURE", "true").secureCookie).toBe(true);
+});
