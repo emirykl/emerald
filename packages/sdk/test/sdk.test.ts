@@ -67,3 +67,31 @@ test("a token that claims absurd decimals cannot stall the page", () => {
   expect(formatAmount("850", 4_294_967_295, "en", { sign: true })).toBe("+850e-4294967295");
   expect(formatAmount("-1", 38, "en")).toBe(`−0.${"0".repeat(37)}1`);
 });
+
+test("the client sends each call to its own route", async () => {
+  const seen: string[] = [];
+  const client = createClient({
+    baseUrl: "/api",
+    fetch: async (url, init) => {
+      seen.push(`${init?.method} ${String(url)}`);
+      expect(init?.cache).toBe("no-store");
+      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : Response.json({});
+    },
+  });
+  await client.startScan({ network: "fixture", account: "a", contractId: "c" }, "key");
+  await client.getRun("a/b");
+  await client.cancelRun("r");
+  await client.listReports();
+  await client.getReport("p");
+  await client.share("p");
+  expect(await client.revokeShare("p")).toBeUndefined();
+  await client.getShared("t");
+  await client.replaySample("s");
+  await client.inspectToken("c");
+  expect(seen).toEqual([
+    "POST /api/v1/scans", "GET /api/v1/scans/a%2Fb", "POST /api/v1/scans/r/cancel", "GET /api/v1/reports",
+    "GET /api/v1/reports/p", "POST /api/v1/reports/p/share", "DELETE /api/v1/reports/p/share",
+    "GET /api/v1/shared/t", "POST /api/v1/replays", "GET /api/v1/tokens/c",
+  ]);
+  expect([client.bundleUrl("p"), client.testUrl("p")]).toEqual(["/api/v1/reports/p/bundle", "/api/v1/reports/p/test"]);
+});
