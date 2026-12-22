@@ -93,3 +93,19 @@ test("a ledger outside the history has no hash", async () => {
   expect(await source.ledgerHash(400, context)).toBeNull(); // the server answered with another ledger
   expect(await source.ledgerHash(500, context)).toBe("ab".repeat(32));
 });
+
+test("token activity covers only the ledgers that were read", async () => {
+  const event = {
+    id: "0000001288490192896-0000000002", ledger: 300, txHash: "cd".repeat(32), contractId: tokenId,
+    inSuccessfulContractCall: true, topic: ["AAAA"], value: "AAAA",
+  };
+  const cursor = `${(400n << 32n) | 0xffffffffn}-4294967295`;
+  const source = await network({
+    getHealth: health,
+    getEvents: { events: [event, { ...event, ledger: 900 }], cursor, ...health },
+    simulateTransaction: { latestLedger: 500, results: [{ xdr: nativeToScVal(7, { type: "u32" }).toXDR("base64") }] },
+  });
+  const activity = await source.inspect(tokenId, context);
+  expect(activity).toMatchObject({ decimals: 7, fromLedger: 100, toLedger: 400 });
+  expect(activity.events.map((e) => [e.ledger, e.eventIndex])).toEqual([[300, 2]]);
+});
