@@ -62,3 +62,8 @@ test("an on-chain record leaves out the holder and refuses unsafe values", () =>
   expect(recordCommand(report("silent-accrual"), live.tokenId)).toBeNull();
   expect(recordCommand({ ...live, ruleVersion: "1.0'; rm" }, live.tokenId)).toBeNull();
 });
+
+test("a token that claims absurd decimals cannot stall the page", () => {
+  expect(formatAmount("850", 4_294_967_295, "en", { sign: true })).toBe("+850e-4294967295");
+  expect(formatAmount("-1", 38, "en")).toBe(`−0.${"0".repeat(37)}1`);
+});
