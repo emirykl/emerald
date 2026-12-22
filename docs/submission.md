@@ -19,9 +19,8 @@ Mainnet, asset discovery, long-term event archive, notifications.
 
 ## Before 29 December, 18:00 (Türkiye)
 
-- [ ] 28 December: run `pnpm testnet:demo` and `pnpm testnet:smoke`. The recording of 22 December leaves the RPC history window on 29 December. Update the contract links in `README.md`, then record the video again.
-- [ ] Push to a public repository and check that CI passes, including the separate `testnet` job
-- [ ] Open the README links in a clean browser and follow the setup on another machine
-- [ ] Upload `docs/demo/emerald-demo.mp4`
+- [ ] 28 December: run `pnpm testnet:demo` and `pnpm testnet:smoke`. The recording of 22 December leaves the RPC history window on 29 December. Update the contract links in `README.md`.
+- [x] Push to a public repository and check that CI passes, including the separate `testnet` job
+- [ ] Open the README links in a clean browser
 - [ ] Tag `v1.0.0`
 - [ ] Record pilot results in `docs/pilot.md`, or say that there were none
