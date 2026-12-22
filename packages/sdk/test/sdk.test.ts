@@ -95,3 +95,8 @@ test("the client sends each call to its own route", async () => {
   ]);
   expect([client.bundleUrl("p"), client.testUrl("p")]).toEqual(["/api/v1/reports/p/bundle", "/api/v1/reports/p/test"]);
 });
+
+test("an answer that is not JSON is still a clear error", async () => {
+  const client = createClient({ fetch: async () => new Response("<html>", { status: 502 }) });
+  await expect(client.info()).rejects.toMatchObject({ status: 502, retryAfter: null, body: { code: "UNAVAILABLE" } });
+});
