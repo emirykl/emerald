@@ -51,3 +51,13 @@ test("malformed input is refused and never breaks the server", async () => {
   }
   expect((await app.server.inject({ url: "/v1/info" })).statusCode).toBe(200);
 });
+
+test("a visitor can cancel only an open scan", async () => {
+  const app = await start({ workers: 0 });
+  const call = browser(app);
+  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const { runId } = (await call("POST", "/v1/scans", body)).json<Run>();
+  expect((await call("POST", `/v1/scans/${runId}/cancel`)).json().status).toBe("cancelled");
+  expect((await call("POST", `/v1/scans/${runId}/cancel`)).json().status).toBe("cancelled");
+  expect((await browser(app)("POST", `/v1/scans/${runId}/cancel`)).statusCode).toBe(404);
+});
