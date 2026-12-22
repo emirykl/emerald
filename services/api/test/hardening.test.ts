@@ -71,3 +71,13 @@ test("a broken engine fails the scan and never becomes a balance result", async 
   expect(run.errorCode).toBeTruthy();
   await expect(createEngine("/nowhere").replay("x")).rejects.toThrow();
 });
+
+test("metrics count runs without naming anyone", async () => {
+  const app = await start();
+  const call = browser(app);
+  const body = scanBody(app, "missing-history", (await call("GET", "/v1/info")).json());
+  await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
+  const metrics = await call("GET", "/v1/metrics");
+  expect(metrics.json()).toMatchObject({ runs: 1, completed: 1, failed: 0 });
+  expect(metrics.body).not.toContain(recorded("missing-history").holder);
+});
