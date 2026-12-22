@@ -73,3 +73,15 @@ test("a balance that cannot be read is never zero", async () => {
   const silent = await network({ simulateTransaction: { latestLedger: 500 } });
   expect(await silent.observe(tokenId, holder, context)).toMatchObject({ ok: false, reason: "BALANCE_UNREADABLE" });
 });
+
+test("a reading from another ledger or network is refused", async () => {
+  const late = await network({ simulateTransaction: { latestLedger: 501, results: [{ xdr: observed() }] } });
+  expect(await late.observe(tokenId, holder, context)).toMatchObject({ ok: false, reason: "LEDGER_UNALIGNED" });
+
+  const foreign = await network({
+    simulateTransaction: { latestLedger: 500, results: [{ xdr: observed({ network_id: nativeToScVal(Buffer.alloc(32)) }) }] },
+    getNetwork: { passphrase: "Another network" },
+  });
+  await expect(foreign.observe(tokenId, holder, context)).rejects.toMatchObject({ code: "NETWORK_MISMATCH" });
+  await expect(foreign.verifyNetwork(context)).rejects.toMatchObject({ code: "NETWORK_MISMATCH" });
+});
