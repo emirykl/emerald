@@ -1,6 +1,11 @@
 # docker compose up --build
 # Live Testnet: APP_MODE=testnet docker compose up --build
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
 x-locked: &locked
+  logging: *logging
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
@@ -10,6 +15,7 @@ x-locked: &locked
 services:
   db:
     image: postgres:16-alpine
+    logging: *logging
     environment:
       POSTGRES_USER: emerald
       # Local only: the port is not published.
