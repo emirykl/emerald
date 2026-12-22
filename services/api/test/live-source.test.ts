@@ -85,3 +85,11 @@ test("a reading from another ledger or network is refused", async () => {
   await expect(foreign.observe(tokenId, holder, context)).rejects.toMatchObject({ code: "NETWORK_MISMATCH" });
   await expect(foreign.verifyNetwork(context)).rejects.toMatchObject({ code: "NETWORK_MISMATCH" });
 });
+
+test("a ledger outside the history has no hash", async () => {
+  const source = await network({ getHealth: health, getLedgers: ledgers });
+  expect(await source.ledgerHash(99, context)).toBeNull();
+  expect(await source.ledgerHash(501, context)).toBeNull();
+  expect(await source.ledgerHash(400, context)).toBeNull(); // the server answered with another ledger
+  expect(await source.ledgerHash(500, context)).toBe("ab".repeat(32));
+});
