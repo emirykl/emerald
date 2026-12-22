@@ -31,7 +31,7 @@ export default defineConfig({
     {
       command: "pnpm --filter @emerald/api start",
       url: `http://127.0.0.1:${apiPort}/healthz`,
-      env: { PORT: String(apiPort), APP_MODE: "fixture", DATABASE_URL: "", SCANS_PER_MINUTE: "1000", LOG: "off" },
+      env: { PORT: String(apiPort), APP_MODE: "fixture", DATABASE_URL: "", SCANS_PER_MINUTE: "1000", LOG: "off", TRUST_PROXY: "1" },
     },
     {
       command: `pnpm start --port ${webPort} --hostname 127.0.0.1`,

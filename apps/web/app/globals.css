@@ -85,7 +85,6 @@ button, input, select { font: inherit; color: inherit; }
 /* Scan */
 .hero { display: grid; gap: 16px; align-items: center; padding: 24px 0 8px; }
 .hero p { max-width: 46ch; color: #dcebe4; }
-.eyebrow { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--light) !important; }
 .hero .stack { gap: 12px; }
 .gem { position: relative; width: 220px; aspect-ratio: 4 / 3; margin-inline: auto; filter: drop-shadow(0 24px 30px rgb(0 10 6 / 0.6)); }
 .gem > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -96,7 +95,6 @@ button, input, select { font: inherit; color: inherit; }
 /* The page sits inside the stone. The still image covers the time before WebGL and its absence. */
 .backdrop { position: fixed; inset: 0; z-index: -1; background: var(--night) url("/emerald.jpg") center / cover no-repeat; }
 .backdrop-canvas { display: block; width: 100%; height: 100%; }
-.scan-grid { display: grid; gap: var(--gap); }
 @media (min-width: 760px) {
   .hero { grid-template-columns: 1fr auto; padding: 48px 0 32px; }
   .gem { width: 340px; }
@@ -190,7 +188,6 @@ pre { margin: 0; padding: 16px 20px; border-radius: 16px; background: var(--well
 .file { position: relative; }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .file:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
-.foot { border-top: 1px solid var(--line); padding-block: 24px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

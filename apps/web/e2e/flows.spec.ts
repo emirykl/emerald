@@ -189,3 +189,16 @@ test("the site is in English whatever the browser prefers", async ({ browser }) 
   }
   await context.close();
 });
+
+test("the proxy refuses forged addresses, large bodies and operator routes", async ({ request }) => {
+  const scan = (from: number) =>
+    request.post("/api/v1/replays", { data: { sampleId: "none" }, headers: { "x-forwarded-for": `10.0.0.${from}` } });
+  const statuses = [];
+  for (let i = 1; i <= 65; i++) statuses.push((await scan(i)).status());
+  expect(statuses).toContain(429);
+  const large = await request.post("/api/v1/scans", { data: { account: "a".repeat(20_000) } });
+  expect(large.status()).toBe(413);
+  for (const path of ["/api/v1/metrics", "/api/v1/%2e/metrics", "/api/healthz"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
+});
