@@ -1,0 +1,70 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo build --locked --profile cli -p emerald-engine
+      - name: Exit codes for all three results
+        run: |
+          expect() { set +e; target/cli/emerald replay "fixtures/$2/report.json"; code=$?; set -e; test "$code" = "$1"; }
+          expect 0 compliant-accrual
+          expect 1 silent-accrual
+          expect 2 missing-history
+          expect 0 testnet-compliant-accrual
+          expect 1 testnet-silent-accrual
+      - uses: actions/upload-artifact@v4
+        with: { name: engine, path: target/cli/emerald }
+
+  node:
+    needs: rust
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --global pnpm@12.30.1
+      - uses: actions/download-artifact@v4
+        with: { name: engine, path: target/cli }
+      - run: chmod +x target/cli/emerald
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @emerald/sdk generate --check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Store tests on PostgreSQL
+        run: pnpm --filter @emerald/api exec vitest run test/store.test.ts
+        env: { TEST_DATABASE_URL: "postgres://postgres:test@127.0.0.1:5432/postgres" }
+      - run: pnpm build
+      - run: pnpm --filter @emerald/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+  # Reported on its own. A failure here is never covered by the local results.
+  # Exit 2 means the recorded demo is older than the RPC history window.
+  testnet:
+    needs: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --global pnpm@12.30.1
+      - uses: actions/download-artifact@v4
+        with: { name: engine, path: target/cli }
+      - run: chmod +x target/cli/emerald
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm testnet:smoke

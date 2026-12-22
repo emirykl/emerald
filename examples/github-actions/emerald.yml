@@ -1,0 +1,13 @@
+# Copy to .github/workflows/ in a token repository. Commit an unzipped evidence
+# bundle under evidence/ and set EMERALD_REPOSITORY to the Emerald git URL.
+name: Balance evidence
+on: [pull_request]
+permissions: { contents: read }
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install --locked --git "${{ vars.EMERALD_REPOSITORY }}" emerald-engine
+      # 0 match, 1 difference, 2 not enough data, 3 technical failure.
+      - run: emerald replay evidence/report.json
