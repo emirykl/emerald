@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "ledger": 6385694,
+    "ledgerHash": "b0b3aa53afef914a6c686eba5d7b061944204dceaa231642972cc6eb01c2049a",
+    "networkId": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+    "tokenId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+    "holder": "GBMZFVOOU5GZNQF2L5TBQC3HVBGTTC5Y5F7PSU7XEVKVDXEG5GZN6NAW",
+    "balanceRaw": "1000",
+    "decimals": 0,
+    "observedAt": "2026-12-22T15:08:48.946Z",
+    "source": "soroban-testnet.stellar.org",
+    "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+  },
+  "checkpoints": [
+    {
+      "ledger": 6385695,
+      "ledgerHash": "61dce1053a8691b032f46f9d90cbc732d00b1b88506b6528885da4a0f9e3fd17",
+      "networkId": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+      "tokenId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+      "holder": "GBMZFVOOU5GZNQF2L5TBQC3HVBGTTC5Y5F7PSU7XEVKVDXEG5GZN6NAW",
+      "balanceRaw": "800",
+      "decimals": 0,
+      "observedAt": "2026-12-22T15:08:53.878Z",
+      "source": "soroban-testnet.stellar.org",
+      "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+    },
+    {
+      "ledger": 6385696,
+      "ledgerHash": "987056aefbac8fc4170e3640ca86e5cc244ac43af131270d13cc9c070fb7d6f8",
+      "networkId": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+      "tokenId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+      "holder": "GBMZFVOOU5GZNQF2L5TBQC3HVBGTTC5Y5F7PSU7XEVKVDXEG5GZN6NAW",
+      "balanceRaw": "950",
+      "decimals": 0,
+      "observedAt": "2026-12-22T15:08:58.761Z",
+      "source": "soroban-testnet.stellar.org",
+      "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+    }
+  ],
+  "observation": {
+    "ledger": 6385697,
+    "ledgerHash": "adf93d1181d463588674a9790161edb1a734ed8ba15ea6820bc26d20cc812d31",
+    "networkId": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+    "tokenId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+    "holder": "GBMZFVOOU5GZNQF2L5TBQC3HVBGTTC5Y5F7PSU7XEVKVDXEG5GZN6NAW",
+    "balanceRaw": "850",
+    "decimals": 0,
+    "observedAt": "2026-12-22T15:09:03.976Z",
+    "source": "soroban-testnet.stellar.org",
+    "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a"
+  }
+}

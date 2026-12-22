@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "ruleVersion": "1.0",
+  "engineVersion": "1.0.0",
+  "reportId": "sample-testnet-compliant-accrual",
+  "createdAt": "2026-12-22T15:09:03.924Z",
+  "network": {
+    "id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "tokenId": "CAZXZTWLFQCYFFC6EX3CNTE2PYJSRDUL4ZSMIKIRAGUJARWGTILDYFUP",
+  "tokenLabel": "Emerald LP v2",
+  "holder": "GCLQWGC5X5YFNF2HZVVDE2WZLU353BI7N262V2WO7OCW3FQKZIDZNUWY",
+  "source": {
+    "kind": "rpc",
+    "id": "soroban-testnet.stellar.org"
+  },
+  "coverage": {
+    "fromLedger": 6385694,
+    "toLedger": 6385697,
+    "sourceOldestLedger": 6264738,
+    "sourceLatestLedger": 6385697,
+    "complete": true,
+    "gaps": [],
+    "readErrors": []
+  },
+  "scenario": {
+    "id": "testnet-compliant-accrual",
+    "contract": "compliant_accrual",
+    "synthetic": false,
+    "inputsDigest": "17c60e82d46ca64c60acf5b38d14bb0b08bba7e795e7c43ac7098c2cd3c665a9",
+    "expectedStatus": "MATCH",
+    "actions": [
+      {
+        "ledger": 6385695,
+        "action": "transfer_out",
+        "amountRaw": "200"
+      },
+      {
+        "ledger": 6385696,
+        "action": "accrue",
+        "amountRaw": "150"
+      },
+      {
+        "ledger": 6385697,
+        "action": "transfer_out",
+        "amountRaw": "100"
+      }
+    ]
+  },
+  "files": [
+    {
+      "order": 1,
+      "name": "report.json",
+      "sha256": "9336f834b00dc557cf91fba697f720b7f9eb8e79a9f1d01cebb09699969b4806"
+    },
+    {
+      "order": 2,
+      "name": "observations.json",
+      "sha256": "69a623f11aa0baf5927674536d3c7dfc1eb4b0aeba0047589ab92880481fdb66"
+    },
+    {
+      "order": 3,
+      "name": "events.ndjson",
+      "sha256": "2fbc7d270dd1f9d82d285dc2def4be0452e282d0e2f00e090d515132e0764c68"
+    }
+  ]
+}

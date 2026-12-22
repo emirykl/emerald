@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-12-22T15:09:04.140Z",
+  "passphrase": "Test SDF Network ; September 2015",
+  "observerId": "CCH2NWSNUA45CLNY3CDSGFIJ6ZFQUT5Z6763UUMATPYHPLEELPTDYHHW",
+  "contracts": {
+    "testnet-silent-accrual": {
+      "contractId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+      "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a",
+      "transactions": {
+        "deploy": "c130377fc443b1d8aee16c5b7f49f85157136e5162bd5b55e52b9b1892b50a84",
+        "mint": "6a9a10f9d25951b191cdd40562273e5dbae3dca6dc98940298732101fd9c3119",
+        "transfer_out_200": "14efa122c36a1f1cc406a039fa25ee30c28ebcf7206833379a649ccdc00ee360",
+        "accrue_150": "541153ea9ee0a0745a35f90cee722e593b73c0ef4108af08d725eb9b05e16a58",
+        "transfer_out_100": "28af8bb15e69407353413d3ddbd8a705f381f29b4c319b2a7135309c4097315a"
+      }
+    },
+    "testnet-compliant-accrual": {
+      "contractId": "CAZXZTWLFQCYFFC6EX3CNTE2PYJSRDUL4ZSMIKIRAGUJARWGTILDYFUP",
+      "codeHash": "d118dd5d16fda221a353c65a9b46f839a6f9d4710d43e9b7491f769fd8286f3e",
+      "transactions": {
+        "deploy": "8be7e0a37cd08ca70750950e34e499fa369be7de138ec1f4e8ef6f6947264b66",
+        "mint": "e62a0157ee54922de1d78c09bb6f4cec2c3109e66ce71d343afd91fdd35c376f",
+        "transfer_out_200": "0b38551ba7cdd2fe2df6108d6e9b8c86519b3ee9b401217587754d63a96bae05",
+        "accrue_150": "1e977459cbc336d1c029337b34b5020b6797cb7781ef16a61f51b24a125c1aa4",
+        "transfer_out_100": "8299991ca0e3a7759a63de39778e30c1570412eea8606c20e3f59c5f2adf3715"
+      }
+    }
+  },
+  "registryId": "CAHU3AHNZRCHOWBU4NB6YTQB4XR6RGAMU2IIROLRNE7NQ3R2JR3SAJWQ",
+  "record": {
+    "report": "testnet-silent-accrual",
+    "publisher": "GASY52ZFVBA2UFWZFKQWB5KSRNEJ6WFYQYGECBPZTLJM76KXLK3I6CNZ",
+    "transaction": "3a85fbce21f5575d46707c547c79d92441ff3b7ee4f22ee5a87642c8104a5248"
+  }
+}

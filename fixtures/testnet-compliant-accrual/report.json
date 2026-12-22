@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1.0",
+  "ruleVersion": "1.0",
+  "reportId": "sample-testnet-compliant-accrual",
+  "createdAt": "2026-12-22T15:09:03.924Z",
+  "network": {
+    "id": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "tokenId": "CAZXZTWLFQCYFFC6EX3CNTE2PYJSRDUL4ZSMIKIRAGUJARWGTILDYFUP",
+  "tokenLabel": "Emerald LP v2",
+  "holder": "GCLQWGC5X5YFNF2HZVVDE2WZLU353BI7N262V2WO7OCW3FQKZIDZNUWY",
+  "source": {
+    "kind": "rpc",
+    "id": "soroban-testnet.stellar.org"
+  },
+  "status": "MATCH",
+  "reasonCodes": [],
+  "fromLedger": 6385694,
+  "toLedger": 6385697,
+  "decimals": 0,
+  "baselineRaw": "1000",
+  "indexedRaw": "850",
+  "contractRaw": "850",
+  "deltaRaw": "0",
+  "divergence": null,
+  "codeHashes": [
+    "d118dd5d16fda221a353c65a9b46f839a6f9d4710d43e9b7491f769fd8286f3e"
+  ],
+  "coverage": {
+    "fromLedger": 6385694,
+    "toLedger": 6385697,
+    "sourceOldestLedger": 6264738,
+    "sourceLatestLedger": 6385697,
+    "complete": true,
+    "gaps": [],
+    "readErrors": []
+  },
+  "counts": {
+    "applied": 3,
+    "duplicates": 0,
+    "outsideRange": 0,
+    "otherContract": 0,
+    "failedTransactions": 0,
+    "otherHolders": 0,
+    "noBalanceEffect": 0,
+    "unrecognized": 0
+  },
+  "movements": [
+    {
+      "eventId": "0027426351187279872-0000000000",
+      "ledger": 6385695,
+      "txHash": "0b38551ba7cdd2fe2df6108d6e9b8c86519b3ee9b401217587754d63a96bae05",
+      "eventIndex": 0,
+      "kind": "transfer",
+      "from": "GCLQWGC5X5YFNF2HZVVDE2WZLU353BI7N262V2WO7OCW3FQKZIDZNUWY",
+      "to": "GBOIGPFOHG7G25SUDT2JPXDMRCNLBUH6DDY66EGNXZT7AZCI2LD3OXLK",
+      "muxedId": null,
+      "amountRaw": "200",
+      "netRaw": "-200",
+      "beforeRaw": "1000",
+      "afterRaw": "800"
+    },
+    {
+      "eventId": "0027426355482251264-0000000000",
+      "ledger": 6385696,
+      "txHash": "1e977459cbc336d1c029337b34b5020b6797cb7781ef16a61f51b24a125c1aa4",
+      "eventIndex": 0,
+      "kind": "mint",
+      "from": null,
+      "to": "GCLQWGC5X5YFNF2HZVVDE2WZLU353BI7N262V2WO7OCW3FQKZIDZNUWY",
+      "muxedId": null,
+      "amountRaw": "150",
+      "netRaw": "150",
+      "beforeRaw": "800",
+      "afterRaw": "950"
+    },
+    {
+      "eventId": "0027426359777378304-0000000000",
+      "ledger": 6385697,
+      "txHash": "8299991ca0e3a7759a63de39778e30c1570412eea8606c20e3f59c5f2adf3715",
+      "eventIndex": 0,
+      "kind": "transfer",
+      "from": "GCLQWGC5X5YFNF2HZVVDE2WZLU353BI7N262V2WO7OCW3FQKZIDZNUWY",
+      "to": "GBOIGPFOHG7G25SUDT2JPXDMRCNLBUH6DDY66EGNXZT7AZCI2LD3OXLK",
+      "muxedId": null,
+      "amountRaw": "100",
+      "netRaw": "-100",
+      "beforeRaw": "950",
+      "afterRaw": "850"
+    }
+  ],
+  "series": [
+    {
+      "ledger": 6385694,
+      "indexedRaw": "1000",
+      "contractRaw": "1000"
+    },
+    {
+      "ledger": 6385695,
+      "indexedRaw": "800",
+      "contractRaw": "800"
+    },
+    {
+      "ledger": 6385696,
+      "indexedRaw": "950",
+      "contractRaw": "950"
+    },
+    {
+      "ledger": 6385697,
+      "indexedRaw": "850",
+      "contractRaw": "850"
+    }
+  ],
+  "scenario": {
+    "id": "testnet-compliant-accrual",
+    "contract": "compliant_accrual",
+    "synthetic": false,
+    "inputsDigest": "17c60e82d46ca64c60acf5b38d14bb0b08bba7e795e7c43ac7098c2cd3c665a9",
+    "expectedStatus": "MATCH",
+    "actions": [
+      {
+        "ledger": 6385695,
+        "action": "transfer_out",
+        "amountRaw": "200"
+      },
+      {
+        "ledger": 6385696,
+        "action": "accrue",
+        "amountRaw": "150"
+      },
+      {
+        "ledger": 6385697,
+        "action": "transfer_out",
+        "amountRaw": "100"
+      }
+    ]
+  },
+  "reportDigest": "035dc48a24855fffe5c08e4fa82992aacf71c663ec1e96b892e7208bc74d4f7e"
+}
