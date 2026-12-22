@@ -1,5 +1,12 @@
 # docker compose up --build
 # Live Testnet: APP_MODE=testnet docker compose up --build
+x-locked: &locked
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 1g
+
 services:
   db:
     image: postgres:16-alpine
@@ -13,6 +20,7 @@ services:
       interval: 2s
       retries: 30
   api:
+    <<: *locked
     build: { context: ., target: api }
     environment:
       APP_MODE: ${APP_MODE:-fixture}
@@ -20,7 +28,8 @@ services:
       STELLAR_RPC_URL: ${STELLAR_RPC_URL:-}
       NETWORK_PASSPHRASE: ${NETWORK_PASSPHRASE:-}
       OBSERVER_ID: ${OBSERVER_ID:-}
-      TRUST_PROXY: "1"
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on:
       db: { condition: service_healthy }
     healthcheck:
@@ -28,6 +37,7 @@ services:
       interval: 3s
       retries: 20
   web:
+    <<: *locked
     build: { context: ., target: web }
     environment:
       API_URL: http://api:4000
