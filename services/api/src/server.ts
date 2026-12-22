@@ -297,7 +297,8 @@ export async function createServer(options: ServerOptions) {
     return reply.code(204).send();
   });
   app.get<ById>("/v1/shared/:id", { schema: { params: idParams } }, async (request) => {
-    const files = await store.sharedReport(request.params.id);
+    const { id } = request.params;
+    const files = /^[\w-]+$/.test(id) ? await store.sharedReport(id) : null;
     if (!files) throw notFound();
     return redact(reportOf(files));
   });

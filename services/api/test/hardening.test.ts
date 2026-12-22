@@ -28,3 +28,26 @@ test("logs hold no address, id, session or query", async () => {
     spy.mockRestore();
   }
 });
+
+test("malformed input is refused and never breaks the server", async () => {
+  const app = await start({ workers: 0 });
+  const headers = { cookie: `emerald_session=${"A".repeat(43)}` };
+  const ids = ["%00", "a%00b", "%ff", "%F0%9F%98%80", "'", "__proto__", "constructor", "x".repeat(65), "%0d%0ax:y"];
+  for (const path of ["scans", "reports", "shared", "tokens"]) {
+    for (const id of ids) {
+      const { statusCode } = await app.server.inject({ url: `/v1/${path}/${id}`, headers });
+      expect([path, id, statusCode >= 400 && statusCode < 500]).toEqual([path, id, true]);
+    }
+  }
+  const bodies = ["", "null", "[]", "{", '{"__proto__":{}}', '{"sampleId":"__proto__"}', '{"sampleId":"../../etc"}',
+    '{"network":"fixture","account":"\\u0000","contractId":"x"}', '{"network":"fixture","account":["G"],"contractId":{}}'];
+  for (const url of ["/v1/scans", "/v1/replays"]) {
+    for (const payload of bodies) {
+      for (const type of ["application/json", "text/plain"]) {
+        const { statusCode } = await app.server.inject({ method: "POST", url, payload, headers: { "content-type": type } });
+        expect([url, payload, statusCode >= 400 && statusCode < 500]).toEqual([url, payload, true]);
+      }
+    }
+  }
+  expect((await app.server.inject({ url: "/v1/info" })).statusCode).toBe(200);
+});
