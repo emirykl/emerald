@@ -1,0 +1,1403 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://emerald.local/schema/1.0",
+  "title": "EmeraldSchema",
+  "description": "Single source for the engine, API, web client and tests.",
+  "$defs": {
+    "RawAmount": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,38})$",
+      "description": "i128 in raw units as a decimal string"
+    },
+    "Status": {
+      "type": "string",
+      "enum": [
+        "MATCH",
+        "MISMATCH",
+        "INCONCLUSIVE"
+      ]
+    },
+    "ReasonCode": {
+      "type": "string",
+      "enum": [
+        "BASELINE_MISSING",
+        "BALANCE_UNREADABLE",
+        "NETWORK_MISMATCH",
+        "LEDGER_UNALIGNED",
+        "SOURCE_BEHIND",
+        "HISTORY_GAP",
+        "FORMAT_UNKNOWN",
+        "DELTA_NONZERO"
+      ]
+    },
+    "Network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "passphrase"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "passphrase": {
+          "type": "string"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "rpc",
+            "fixture"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger",
+        "ledgerHash",
+        "networkId",
+        "tokenId",
+        "holder",
+        "balanceRaw",
+        "decimals",
+        "observedAt",
+        "source",
+        "codeHash"
+      ],
+      "properties": {
+        "ledger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ledgerHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "networkId": {
+          "type": "string"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "holder": {
+          "type": "string"
+        },
+        "balanceRaw": {
+          "$ref": "#/$defs/RawAmount"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "codeHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "Balance and ledger read in one execution context"
+    },
+    "LedgerRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ReadError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fromLedger",
+        "toLedger",
+        "sourceOldestLedger",
+        "sourceLatestLedger",
+        "complete",
+        "gaps",
+        "readErrors"
+      ],
+      "properties": {
+        "fromLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "toLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceOldestLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sourceLatestLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LedgerRange"
+          }
+        },
+        "readErrors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadError"
+          }
+        }
+      },
+      "description": "fromLedger is exclusive, toLedger is inclusive"
+    },
+    "RawEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "ledger",
+        "txHash",
+        "eventIndex",
+        "contractId",
+        "successful",
+        "topicsXdr",
+        "valueXdr"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "ledger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "txHash": {
+          "type": "string"
+        },
+        "eventIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contractId": {
+          "type": "string"
+        },
+        "successful": {
+          "type": "boolean"
+        },
+        "topicsXdr": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "valueXdr": {
+          "type": "string"
+        }
+      }
+    },
+    "ScenarioAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger",
+        "action",
+        "amountRaw"
+      ],
+      "properties": {
+        "ledger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action": {
+          "type": "string"
+        },
+        "amountRaw": {
+          "$ref": "#/$defs/RawAmount"
+        }
+      }
+    },
+    "Scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "contract",
+        "synthetic",
+        "inputsDigest",
+        "expectedStatus",
+        "actions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "contract": {
+          "type": "string"
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "inputsDigest": {
+          "type": "string"
+        },
+        "expectedStatus": {
+          "$ref": "#/$defs/Status"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScenarioAction"
+          }
+        }
+      }
+    },
+    "EvaluationInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ruleVersion",
+        "reportId",
+        "createdAt",
+        "network",
+        "tokenId",
+        "tokenLabel",
+        "holder",
+        "source",
+        "baseline",
+        "checkpoints",
+        "observation",
+        "coverage",
+        "events",
+        "scenario"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "reportId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "network": {
+          "$ref": "#/$defs/Network"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "tokenLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "holder": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Observation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Observation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawEvent"
+          }
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scenario"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "ledger",
+        "txHash",
+        "eventIndex",
+        "kind",
+        "from",
+        "to",
+        "muxedId",
+        "amountRaw",
+        "netRaw",
+        "beforeRaw",
+        "afterRaw"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "ledger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "txHash": {
+          "type": "string"
+        },
+        "eventIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "transfer",
+            "mint",
+            "burn",
+            "clawback"
+          ]
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "muxedId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amountRaw": {
+          "$ref": "#/$defs/RawAmount"
+        },
+        "netRaw": {
+          "$ref": "#/$defs/RawAmount"
+        },
+        "beforeRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "afterRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "SeriesPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger",
+        "indexedRaw",
+        "contractRaw"
+      ],
+      "properties": {
+        "ledger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "indexedRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contractRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Divergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lastMatchLedger",
+        "firstDiffLedger",
+        "deltaRaw",
+        "exact"
+      ],
+      "properties": {
+        "lastMatchLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "firstDiffLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deltaRaw": {
+          "$ref": "#/$defs/RawAmount"
+        },
+        "exact": {
+          "type": "boolean"
+        }
+      }
+    },
+    "EventCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applied",
+        "duplicates",
+        "outsideRange",
+        "otherContract",
+        "failedTransactions",
+        "otherHolders",
+        "noBalanceEffect",
+        "unrecognized"
+      ],
+      "properties": {
+        "applied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outsideRange": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "otherContract": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failedTransactions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "otherHolders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "noBalanceEffect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unrecognized": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ruleVersion",
+        "reportId",
+        "createdAt",
+        "network",
+        "tokenId",
+        "tokenLabel",
+        "holder",
+        "source",
+        "status",
+        "reasonCodes",
+        "fromLedger",
+        "toLedger",
+        "decimals",
+        "baselineRaw",
+        "indexedRaw",
+        "contractRaw",
+        "deltaRaw",
+        "divergence",
+        "codeHashes",
+        "coverage",
+        "counts",
+        "movements",
+        "series",
+        "scenario",
+        "reportDigest"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "reportId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "network": {
+          "$ref": "#/$defs/Network"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "tokenLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "holder": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReasonCode"
+          }
+        },
+        "fromLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "toLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "baselineRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indexedRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contractRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deltaRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "divergence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Divergence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "codeHashes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "counts": {
+          "$ref": "#/$defs/EventCounts"
+        },
+        "movements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Movement"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SeriesPoint"
+          }
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scenario"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportDigest": {
+          "type": "string"
+        }
+      }
+    },
+    "FileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "enum": [
+            "report.json",
+            "observations.json",
+            "events.ndjson"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "ruleVersion",
+        "engineVersion",
+        "reportId",
+        "createdAt",
+        "network",
+        "tokenId",
+        "tokenLabel",
+        "holder",
+        "source",
+        "coverage",
+        "scenario",
+        "files"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "reportId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "network": {
+          "$ref": "#/$defs/Network"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "tokenLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "holder": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scenario"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileEntry"
+          }
+        }
+      }
+    },
+    "Observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "checkpoints",
+        "observation"
+      ],
+      "properties": {
+        "baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Observation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Observation"
+          }
+        },
+        "observation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Observation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ScanRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "account",
+        "contractId"
+      ],
+      "properties": {
+        "network": {
+          "type": "string",
+          "enum": [
+            "testnet",
+            "fixture"
+          ]
+        },
+        "account": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contractId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "baselineId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "RunStatus": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "complete",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "RunPhase": {
+      "type": "string",
+      "enum": [
+        "baseline",
+        "events",
+        "aligning",
+        "evaluating"
+      ]
+    },
+    "Run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "status",
+        "phase",
+        "reportId",
+        "errorCode",
+        "pages",
+        "createdAt"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatus"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunPhase"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reportId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "ReportEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report",
+        "access",
+        "nextBaselineId",
+        "testAvailable",
+        "shared",
+        "expiresAt"
+      ],
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/Report"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "sample",
+            "owner"
+          ]
+        },
+        "nextBaselineId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "testAvailable": {
+          "type": "boolean"
+        },
+        "shared": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ReportListItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportId",
+        "status",
+        "tokenId",
+        "tokenLabel",
+        "toLedger",
+        "deltaRaw",
+        "decimals",
+        "createdAt",
+        "access",
+        "networkId"
+      ],
+      "properties": {
+        "reportId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "tokenLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "deltaRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "sample",
+            "owner"
+          ]
+        },
+        "networkId": {
+          "type": "string"
+        }
+      }
+    },
+    "ContractEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractId",
+        "label",
+        "sampleHolder",
+        "baselineId",
+        "baselineLedger",
+        "scenarioId"
+      ],
+      "properties": {
+        "contractId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sampleHolder": {
+          "type": "string"
+        },
+        "baselineId": {
+          "type": "string"
+        },
+        "baselineLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scenarioId": {
+          "type": "string"
+        }
+      }
+    },
+    "AppInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "passphrase",
+        "contracts",
+        "registryId"
+      ],
+      "properties": {
+        "network": {
+          "type": "string",
+          "enum": [
+            "testnet",
+            "fixture"
+          ]
+        },
+        "passphrase": {
+          "type": "string"
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContractEntry"
+          }
+        },
+        "registryId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ReplayResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report",
+        "exitCode"
+      ],
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/Report"
+        },
+        "exitCode": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "SharedSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reasonCodes",
+        "holderShort",
+        "tokenId",
+        "tokenLabel",
+        "fromLedger",
+        "toLedger",
+        "decimals",
+        "indexedRaw",
+        "contractRaw",
+        "deltaRaw",
+        "networkPassphrase",
+        "ruleVersion",
+        "reportDigest",
+        "createdAt"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReasonCode"
+          }
+        },
+        "holderShort": {
+          "type": "string"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "tokenLabel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fromLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "toLedger": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "indexedRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contractRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deltaRaw": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RawAmount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "networkPassphrase": {
+          "type": "string"
+        },
+        "ruleVersion": {
+          "type": "string"
+        },
+        "reportDigest": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "description": "Addresses are shortened and no transaction detail is included"
+    },
+    "ApiError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "TokenInfo": {
+      "description": "Recent event kinds of a token. No balance is read.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokenId",
+        "codeHash",
+        "decimals",
+        "fromLedger",
+        "toLedger",
+        "kinds",
+        "unsupported"
+      ],
+      "properties": {
+        "tokenId": {
+          "type": "string"
+        },
+        "codeHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fromLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "toLedger": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "unsupported": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
