@@ -65,8 +65,6 @@ These four come from running the contracts in the Soroban test host. The next tw
 
 The accrual that publishes no event is transaction [`541153…6a58`](https://stellar.expert/explorer/testnet/tx/541153ea9ee0a0745a35f90cee722e593b73c0ef4108af08d725eb9b05e16a58). `fixtures/testnet.json` lists every transaction and the observer contract.
 
-A 90 second walkthrough is in [docs/demo/emerald-demo.mp4](docs/demo/emerald-demo.mp4).
-
 ## Record a report on-chain (optional)
 
 ```sh

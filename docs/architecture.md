@@ -83,5 +83,4 @@ Taken on 22 December 2026 on one Apple silicon laptop. These are lab values, not
 - **P1.** The TypeScript package builds and installs from its tarball, but it is not published to npm. Raven is not integrated.
 - **P2.** Mainnet, asset discovery, long-term archive, notifications and the ecosystem panel are not built.
 - **Project skills.** The files under `.claude/skills` were written from sections 16–20 to replace the missing kit.
-- **Demo video.** It shows real command output instead of a GitHub Actions run, because the workflow has not run yet.
 - **Not measured.** Core Web Vitals from real users.
