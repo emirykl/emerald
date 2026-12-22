@@ -1,0 +1,21 @@
+[package]
+name = "emerald-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Deterministic balance reconciliation for Stellar tokens"
+
+[[bin]]
+name = "emerald"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+stellar-xdr = { workspace = true }
+
+[dev-dependencies]
+proptest = "1"
