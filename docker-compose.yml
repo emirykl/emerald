@@ -1,0 +1,38 @@
+# docker compose up --build
+# Live Testnet: APP_MODE=testnet docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: emerald
+      # Local only: the port is not published.
+      POSTGRES_PASSWORD: emerald
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U emerald
+      interval: 2s
+      retries: 30
+  api:
+    build: { context: ., target: api }
+    environment:
+      APP_MODE: ${APP_MODE:-fixture}
+      DATABASE_URL: postgres://emerald:emerald@db:5432/emerald
+      STELLAR_RPC_URL: ${STELLAR_RPC_URL:-}
+      NETWORK_PASSPHRASE: ${NETWORK_PASSPHRASE:-}
+      OBSERVER_ID: ${OBSERVER_ID:-}
+      TRUST_PROXY: "1"
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      retries: 20
+  web:
+    build: { context: ., target: web }
+    environment:
+      API_URL: http://api:4000
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+volumes:
+  data:

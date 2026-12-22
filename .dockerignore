@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+target
+.git
+.env
+.env.*
+**/test-results
+**/playwright-report
+Emerald.pdf
