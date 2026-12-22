@@ -5,3 +5,6 @@ packages:
 # esbuild ships its binary as an optional dependency; the script is not needed.
 allowBuilds:
   esbuild: false
+# Pulled in by @stellar/stellar-sdk. Older versions have GHSA-6746-99mh-37fc.
+overrides:
+  axios: 1.22.0
