@@ -1,0 +1,39 @@
+{
+  "name": "@emerald/sdk",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').copyFileSync('../../schema/emerald.schema.json','schema.json')\"",
+    "prepack": "pnpm build"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "json-schema-to-typescript": "16.0.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "@types/node": "24.10.1"
+  },
+  "description": "Types, API client and exact amount formatting for Emerald balance reports",
+  "files": [
+    "dist",
+    "schema.json",
+    "README.md"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./schema.json": "./schema.json"
+    }
+  }
+}
