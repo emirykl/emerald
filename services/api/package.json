@@ -1,0 +1,35 @@
+{
+  "name": "@emerald/api",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "testnet:demo": "tsx scripts/testnet-demo.ts",
+    "testnet:smoke": "tsx scripts/testnet-smoke.ts",
+    "report:onchain": "tsx scripts/onchain.ts",
+    "scan-times": "tsx scripts/scan-times.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@emerald/sdk": "workspace:*",
+    "@fastify/cookie": "11.1.6",
+    "@fastify/rate-limit": "11.3.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "ajv": "8.20.0",
+    "fastify": "5.12.10",
+    "fflate": "0.8.4",
+    "pg": "8.23.1",
+    "tsx": "4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
