@@ -8,6 +8,8 @@ import { LeaseLost, type RunRow, type Store } from "./store.ts";
 const LEASE_SECONDS = 60;
 const POLL_MS = 250;
 const HEARTBEAT_MS = 1_000;
+/** A token chooses the size of its events. The engine reads at most 64 MiB. */
+const MAX_EVENT_BYTES = 16 * 1024 * 1024;
 
 type Options = {
   store: Store;
@@ -36,6 +38,7 @@ export function createWorker({ store, source, engine, networkId, maxPages, log }
   async function collect(start: RunRow, baseline: Observation, target: number, context: Context) {
     const errors: ReadError[] = [];
     let run = start;
+    let bytes = 0;
     let gaps: Coverage["gaps"] = [];
     const deadline = Date.now() + source.patienceMs;
     while ((run.covered_through ?? 0) < target) {
@@ -68,6 +71,11 @@ export function createWorker({ store, source, engine, networkId, maxPages, log }
         break;
       }
       gaps = page.gaps;
+      for (const event of page.events) bytes += event.valueXdr.length + event.topicsXdr.join("").length;
+      if (bytes > MAX_EVENT_BYTES) {
+        errors.push({ code: "SIZE_LIMIT", detail: `stopped after ${run.pages} pages` });
+        break;
+      }
       const records = await engine.normalize(page.events, context.signal);
       run = await store.savePage(run, page, records, baseline.balanceRaw);
     }

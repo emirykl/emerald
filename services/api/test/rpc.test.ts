@@ -71,6 +71,11 @@ test("the first page sends an exclusive end and later pages send only the cursor
   expect(Object.keys(server.requests[1].params).sort()).toEqual(["filters", "pagination"]);
 });
 
+const recordedEvent = {
+  eventId: "0000042953967308800-0000000001", ledger: 10_002, txHash: "0".repeat(64), eventIndex: 1,
+  contractId: recorded("standard").tokenId, successful: true, topicsXdr: [], valueXdr: "",
+};
+
 /** Recorded observations with a scripted event feed. */
 async function scripted(pages: (query: { cursor: string | null }, n: number) => Partial<EventPage>, hash?: string) {
   const report = recorded("standard");
@@ -123,4 +128,11 @@ test("a network reset invalidates the starting point", async () => {
   const { report } = await scripted(() => ({ cursor: "c", coveredThrough: 10_004 }), "another-hash");
   expect(report).toMatchObject({ status: "INCONCLUSIVE", reasonCodes: ["BASELINE_MISSING"] });
   expect(report!.coverage.readErrors[0]!.code).toBe("BASELINE_INVALIDATED");
+});
+
+test("a token with oversized events ends as inconclusive", async () => {
+  const huge = { ...recordedEvent, valueXdr: "A".repeat(17 * 1024 * 1024) };
+  const { report } = await scripted((_, n) => ({ events: n === 1 ? [] : [huge], cursor: `c${n}`, coveredThrough: 10_001 + n }));
+  expect(report).toMatchObject({ status: "INCONCLUSIVE", reasonCodes: ["HISTORY_GAP"], deltaRaw: null });
+  expect(report!.coverage.readErrors[0]!.code).toBe("SIZE_LIMIT");
 });
