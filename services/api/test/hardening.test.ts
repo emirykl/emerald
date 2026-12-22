@@ -92,3 +92,11 @@ test("wrong settings stop the start", () => {
   expect(() => load("MAX_PAGES", "1.5")).toThrow("MAX_PAGES");
   expect(load("COOKIE_SECURE", "true").secureCookie).toBe(true);
 });
+
+test("the session cookie is closed to scripts and marked secure behind HTTPS", async () => {
+  const app = await start({ workers: 0, secureCookie: true });
+  const call = browser(app);
+  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const cookie = String((await call("POST", "/v1/scans", body)).headers["set-cookie"]);
+  for (const flag of ["HttpOnly", "Secure", "SameSite=Lax"]) expect(cookie).toContain(flag);
+});
