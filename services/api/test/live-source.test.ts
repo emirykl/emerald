@@ -1,0 +1,55 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { hash, nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { expect, test } from "vitest";
+import { rpcSource } from "../src/sources/rpc.ts";
+import { onCleanup, recorded } from "./helpers.ts";
+
+const PASSPHRASE = "Test network";
+const { tokenId, holder } = recorded("standard");
+const context = { signal: new AbortController().signal, onRetry() {} };
+
+function observed(change: Record<string, xdr.ScVal> = {}): string {
+  const fields: Record<string, xdr.ScVal> = {
+    balance: nativeToScVal(850n, { type: "i128" }),
+    decimals: nativeToScVal(7, { type: "u32" }),
+    ledger: nativeToScVal(500, { type: "u32" }),
+    network_id: nativeToScVal(Buffer.from(hash(Buffer.from(PASSPHRASE)))),
+    ...change,
+  };
+  const entries = Object.entries(fields).map(
+    ([key, val]) => new xdr.ScMapEntry({ key: nativeToScVal(key, { type: "symbol" }), val }),
+  );
+  return xdr.ScVal.scvMap(entries).toXDR("base64");
+}
+
+/** A stand-in for a Stellar RPC server. A method without an answer is refused. */
+async function network(answers: Record<string, unknown>) {
+  const server = createServer(async (request, response) => {
+    let text = "";
+    for await (const chunk of request) text += chunk;
+    const { id, method } = JSON.parse(text);
+    const result = answers[method];
+    const body = result === undefined ? { error: { code: -32601, message: "no such method" } } : { result };
+    response.setHeader("content-type", "application/json");
+    response.end(JSON.stringify({ jsonrpc: "2.0", id, ...body }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  onCleanup(async () => { server.closeAllConnections(); server.close(); });
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return rpcSource({ url, passphrase: PASSPHRASE, observerId: tokenId, backoffMs: 1 });
+}
+const health = { oldestLedger: 100, latestLedger: 500 };
+const ledgers = { ledgers: [{ sequence: 500, hash: "ab".repeat(32) }] };
+
+test("a live reading keeps the balance, the ledger and its hash together", async () => {
+  const source = await network({
+    simulateTransaction: { latestLedger: 500, results: [{ xdr: observed() }] },
+    getHealth: health,
+    getLedgers: ledgers,
+  });
+  expect(await source.observe(tokenId, holder, context)).toMatchObject({
+    ok: true,
+    observation: { balanceRaw: "850", decimals: 7, ledger: 500, ledgerHash: "ab".repeat(32), codeHash: null },
+  });
+});
