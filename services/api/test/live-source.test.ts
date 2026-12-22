@@ -64,3 +64,12 @@ test("a balance above the JavaScript safe range arrives unchanged", async () => 
   const seen = await source.observe(tokenId, holder, context);
   expect(seen.ok && seen.observation.balanceRaw).toBe(max.toString());
 });
+
+test("a balance that cannot be read is never zero", async () => {
+  const failing = await network({ simulateTransaction: { latestLedger: 500, error: "HostError: Error(Contract, #1)\nlog" } });
+  expect(await failing.observe(tokenId, holder, context)).toEqual({
+    ok: false, reason: "BALANCE_UNREADABLE", detail: "HostError: Error(Contract, #1)",
+  });
+  const silent = await network({ simulateTransaction: { latestLedger: 500 } });
+  expect(await silent.observe(tokenId, holder, context)).toMatchObject({ ok: false, reason: "BALANCE_UNREADABLE" });
+});
