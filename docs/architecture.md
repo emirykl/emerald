@@ -39,6 +39,15 @@ address ─► web (Next.js) ─► API (Fastify) ─► PostgreSQL queue ─►
 
 **MCP answers are redacted.** They go to a model provider, so addresses are shortened and transactions left out unless the caller asks for details. The server has its own anonymous session and cannot read reports made in a browser. Statuses are copied from the engine.
 
+## Security
+
+- Scan input is public. There is no key, wallet or transfer to steal. The assets are availability and the privacy of a visitor's reports.
+- A report belongs to an anonymous 256-bit session cookie. Only its hash is stored. A foreign id gives the same 404 as an unknown one.
+- Tokens are hostile input. Event size, page count and claimed decimals are limited.
+- The web server appends the real peer to `X-Forwarded-For`, so a client cannot choose the address that is rate limited. Set `TRUST_PROXY` to the number of proxies in front of the API.
+- Behind HTTPS set `COOKIE_SECURE=true` and a database password of your own, and let the proxy send HSTS.
+- Known gap: the content security policy allows inline scripts, which Next.js needs without nonces. No page renders HTML from data.
+
 ## Measurements
 
 Taken on 22 December 2026 on one Apple silicon laptop. These are lab values, not field data.
