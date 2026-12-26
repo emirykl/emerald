@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { Observation, RawEvent, Report } from "@emerald/sdk";
+import type { Observation, RawEvent, Report } from "emerald-sdk";
 import type { Db, Query, Row } from "./db.ts";
 import type { BundleFile, NormalizedRecord } from "./engine.ts";
 import type { Sample } from "./samples.ts";

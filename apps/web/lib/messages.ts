@@ -1,4 +1,4 @@
-import type { ReasonCode, RunPhase, Status } from "@emerald/sdk";
+import type { ReasonCode, RunPhase, Status } from "emerald-sdk";
 
 /** Every word on the site. Keep it short: say what the reader cannot see. */
 export const t = {

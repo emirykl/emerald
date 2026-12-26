@@ -2,7 +2,7 @@
 //! - clawed back`, compared with the contract's own reading at L1.
 
 use crate::model::*;
-use crate::normalize::{normalize, Normalized};
+use crate::normalize::{normalize, Effect, Normalized};
 use crate::{EngineError, Result, RULE_VERSION, SCHEMA_VERSION};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -87,14 +87,12 @@ fn observation_matches(input: &EvaluationInput, o: &Observation) -> Result<bool>
     Ok(o.network_id == input.network.id)
 }
 
-pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
-    check_versions(&input.schema_version, &input.rule_version)?;
+/// Why the two anchors, or the history between them, cannot be compared.
+fn preconditions(input: &EvaluationInput) -> Result<BTreeSet<ReasonCode>> {
     let coverage = &input.coverage;
-    let mut reasons = BTreeSet::new();
-
-    // Preconditions on the two anchors.
     let baseline = input.baseline.as_ref();
     let observation = input.observation.as_ref();
+    let mut reasons = BTreeSet::new();
     if baseline.is_none() {
         reasons.insert(ReasonCode::BaselineMissing);
     }
@@ -110,6 +108,7 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
             reasons.insert(ReasonCode::NetworkMismatch);
         }
     }
+    // History only matters once there are two anchors to connect.
     if let (Some(b), Some(o)) = (baseline, observation) {
         if o.ledger <= b.ledger
             || coverage.from_ledger != b.ledger
@@ -118,7 +117,6 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
         {
             reasons.insert(ReasonCode::LedgerUnaligned);
         }
-        // History only matters once there are two anchors to connect.
         if coverage.source_latest_ledger.is_none_or(|l| l < o.ledger) {
             reasons.insert(ReasonCode::SourceBehind);
         }
@@ -131,67 +129,99 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
             reasons.insert(ReasonCode::HistoryGap);
         }
     }
+    Ok(reasons)
+}
 
-    // The running balance is only stated up to the first missing ledger.
-    let trusted_until = match (baseline, coverage.gaps.iter().map(|g| g.from).min()) {
-        (None, _) => 0,
-        (Some(_), Some(first_gap)) => first_gap.saturating_sub(1),
-        (Some(_), None) if reasons.is_empty() => coverage.to_ledger,
-        (Some(b), None) => b.ledger,
-    };
+/// The balance derived from events, and how far it can be trusted.
+struct Index {
+    baseline_ledger: Option<u32>,
+    trusted_until: u32,
+    balance: Option<i128>,
+    by_ledger: BTreeMap<u32, i128>,
+    movements: Vec<Movement>,
+    counts: EventCounts,
+}
 
-    let mut counts = EventCounts::default();
-    let mut movements = Vec::new();
-    let mut balance = baseline.map(|b| parse_raw(&b.balance_raw)).transpose()?;
-    let mut indexed_at: BTreeMap<u32, i128> = BTreeMap::new();
-    if let (Some(b), Some(start)) = (baseline, balance) {
-        indexed_at.insert(b.ledger, start);
+impl Index {
+    fn new(input: &EvaluationInput, reasons: &BTreeSet<ReasonCode>) -> Result<Self> {
+        let coverage = &input.coverage;
+        let baseline = input.baseline.as_ref();
+        let balance = baseline.map(|b| parse_raw(&b.balance_raw)).transpose()?;
+        // The running balance is only stated up to the first missing ledger.
+        let trusted_until = match (baseline, coverage.gaps.iter().map(|g| g.from).min()) {
+            (None, _) => 0,
+            (Some(_), Some(first_gap)) => first_gap.saturating_sub(1),
+            (Some(_), None) if reasons.is_empty() => coverage.to_ledger,
+            (Some(b), None) => b.ledger,
+        };
+        Ok(Self {
+            baseline_ledger: baseline.map(|b| b.ledger),
+            trusted_until,
+            balance,
+            by_ledger: baseline
+                .map(|b| b.ledger)
+                .zip(balance)
+                .into_iter()
+                .collect(),
+            movements: Vec::new(),
+            counts: EventCounts::default(),
+        })
     }
 
-    for event in select(input, &mut counts)? {
-        let effect = match normalize(event) {
-            Normalized::Effect(effect) => effect,
-            Normalized::NoBalanceEffect => {
-                counts.no_balance_effect += 1;
-                continue;
-            }
-            Normalized::Unrecognized { addresses } => {
-                counts.unrecognized += 1;
-                if addresses.contains(&input.holder) {
+    /// Applies every event in range. One that cannot be interpreted adds
+    /// `FORMAT_UNKNOWN`, and no balance is stated from there on.
+    fn apply(&mut self, input: &EvaluationInput, reasons: &mut BTreeSet<ReasonCode>) -> Result<()> {
+        for event in select(input, &mut self.counts)? {
+            match normalize(event) {
+                Normalized::Effect(effect) => {
+                    let trusted = event.ledger <= self.trusted_until
+                        && !reasons.contains(&ReasonCode::FormatUnknown);
+                    self.apply_effect(event, effect, &input.holder, trusted)?;
+                }
+                Normalized::NoBalanceEffect => self.counts.no_balance_effect += 1,
+                Normalized::Unrecognized { addresses } => {
+                    self.counts.unrecognized += 1;
+                    if addresses.contains(&input.holder) {
+                        reasons.insert(ReasonCode::FormatUnknown);
+                    }
+                }
+                Normalized::Malformed { .. } => {
+                    self.counts.unrecognized += 1;
                     reasons.insert(ReasonCode::FormatUnknown);
                 }
-                continue;
             }
-            Normalized::Malformed { .. } => {
-                counts.unrecognized += 1;
-                reasons.insert(ReasonCode::FormatUnknown);
-                continue;
-            }
-        };
-        let sends = effect.from.as_ref() == Some(&input.holder);
-        let receives = effect.to.as_ref() == Some(&input.holder);
+        }
+        Ok(())
+    }
+
+    fn apply_effect(
+        &mut self,
+        event: &RawEvent,
+        effect: Effect,
+        holder: &String,
+        trusted: bool,
+    ) -> Result<()> {
+        let sends = effect.from.as_ref() == Some(holder);
+        let receives = effect.to.as_ref() == Some(holder);
         let net = match (sends, receives) {
             (false, false) => {
-                counts.other_holders += 1;
-                continue;
+                self.counts.other_holders += 1;
+                return Ok(());
             }
             (true, true) => 0,
             (true, false) => -effect.amount,
             (false, true) => effect.amount,
         };
-        let trusted =
-            event.ledger <= trusted_until && !reasons.contains(&ReasonCode::FormatUnknown);
-        let before = balance.filter(|_| trusted);
-        let after = match before {
-            Some(value) => Some(value.checked_add(net).ok_or_else(overflow)?),
-            None => None,
-        };
+        let before = self.balance.filter(|_| trusted);
+        let after = before
+            .map(|value| value.checked_add(net).ok_or_else(overflow))
+            .transpose()?;
         if let Some(value) = after {
-            balance = Some(value);
-            indexed_at.insert(event.ledger, value);
+            self.balance = Some(value);
+            self.by_ledger.insert(event.ledger, value);
         }
-        counts.applied += 1;
-        movements.push(Movement {
+        self.counts.applied += 1;
+        self.movements.push(Movement {
             event_id: event.event_id.clone(),
             ledger: event.ledger,
             tx_hash: event.tx_hash.clone(),
@@ -205,62 +235,105 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
             before_raw: before.map(|v| v.to_string()),
             after_raw: after.map(|v| v.to_string()),
         });
+        Ok(())
     }
 
-    // Contract readings by ledger. The closing observation wins a tie.
-    let mut observed_at: BTreeMap<u32, i128> = BTreeMap::new();
-    for o in input
+    /// The derived balance at the close of a ledger, or None when unknown.
+    fn at(&self, ledger: u32) -> Option<i128> {
+        if ledger > self.trusted_until && self.baseline_ledger != Some(ledger) {
+            return None;
+        }
+        self.by_ledger
+            .range(..=ledger)
+            .next_back()
+            .map(|(_, value)| *value)
+    }
+}
+
+/// Contract readings by ledger. The closing observation wins a tie.
+fn contract_readings(input: &EvaluationInput) -> Result<BTreeMap<u32, i128>> {
+    let coverage = &input.coverage;
+    input
         .checkpoints
         .iter()
         .filter(|c| c.ledger > coverage.from_ledger && c.ledger <= coverage.to_ledger)
-        .chain(baseline)
-        .chain(observation)
-    {
-        observed_at.insert(o.ledger, parse_raw(&o.balance_raw)?);
-    }
-    let indexed_for = |ledger: u32| {
-        (ledger <= trusted_until || baseline.is_some_and(|b| b.ledger == ledger))
-            .then(|| indexed_at.range(..=ledger).next_back().map(|(_, v)| *v))
-            .flatten()
-    };
+        .chain(&input.baseline)
+        .chain(&input.observation)
+        .map(|o| Ok((o.ledger, parse_raw(&o.balance_raw)?)))
+        .collect()
+}
 
-    let ledgers: BTreeSet<u32> = observed_at
+fn series(index: &Index, readings: &BTreeMap<u32, i128>) -> Vec<SeriesPoint> {
+    let ledgers: BTreeSet<u32> = readings
         .keys()
         .copied()
-        .chain(movements.iter().map(|m| m.ledger))
+        .chain(index.movements.iter().map(|m| m.ledger))
         .collect();
-    let series = ledgers
-        .iter()
-        .map(|&ledger| SeriesPoint {
+    ledgers
+        .into_iter()
+        .map(|ledger| SeriesPoint {
             ledger,
-            indexed_raw: indexed_for(ledger).map(|v| v.to_string()),
-            contract_raw: observed_at.get(&ledger).map(|v| v.to_string()),
+            indexed_raw: index.at(ledger).map(|v| v.to_string()),
+            contract_raw: readings.get(&ledger).map(|v| v.to_string()),
         })
-        .collect();
+        .collect()
+}
 
-    let conclusive = reasons.is_empty();
-    let mut divergence = None;
-    let (mut indexed_raw, mut delta_raw) = (None, None);
+/// The first reading after the baseline that differs from the index.
+fn first_divergence(
+    from_ledger: u32,
+    index: &Index,
+    closing: i128,
+    readings: &BTreeMap<u32, i128>,
+) -> Result<Option<Divergence>> {
+    let mut last_match = from_ledger;
+    for (&ledger, &seen) in readings.range(from_ledger + 1..) {
+        let expected = index.at(ledger).unwrap_or(closing);
+        let gap = seen.checked_sub(expected).ok_or_else(overflow)?;
+        if gap != 0 {
+            return Ok(Some(Divergence {
+                last_match_ledger: last_match,
+                first_diff_ledger: ledger,
+                delta_raw: gap.to_string(),
+                exact: ledger == last_match + 1,
+            }));
+        }
+        last_match = ledger;
+    }
+    Ok(None)
+}
+
+/// Contract code seen in the range, in order, without consecutive repeats.
+fn code_hashes(input: &EvaluationInput) -> Vec<String> {
+    let mut hashes: Vec<String> = input
+        .baseline
+        .iter()
+        .chain(&input.checkpoints)
+        .chain(&input.observation)
+        .filter_map(|o| o.code_hash.clone())
+        .collect();
+    hashes.dedup();
+    hashes
+}
+
+pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
+    check_versions(&input.schema_version, &input.rule_version)?;
+    let mut reasons = preconditions(input)?;
+    let mut index = Index::new(input, &reasons)?;
+    index.apply(input, &mut reasons)?;
+    let readings = contract_readings(input)?;
+    let series = series(&index, &readings);
+
+    let baseline = input.baseline.as_ref();
+    let observation = input.observation.as_ref();
     let mut status = Status::Inconclusive;
-    if let (true, Some(indexed), Some(o)) = (conclusive, balance, observation) {
+    let (mut indexed_raw, mut delta_raw, mut divergence) = (None, None, None);
+    // Any reason at this point means the evidence cannot support a result.
+    if let (true, Some(indexed), Some(o)) = (reasons.is_empty(), index.balance, observation) {
         let delta = parse_raw(&o.balance_raw)?
             .checked_sub(indexed)
             .ok_or_else(overflow)?;
-        let mut last_match = coverage.from_ledger;
-        for (&ledger, &seen) in observed_at.range(coverage.from_ledger + 1..) {
-            let expected = indexed_for(ledger).unwrap_or(indexed);
-            let gap = seen.checked_sub(expected).ok_or_else(overflow)?;
-            if gap != 0 {
-                divergence = Some(Divergence {
-                    last_match_ledger: last_match,
-                    first_diff_ledger: ledger,
-                    delta_raw: gap.to_string(),
-                    exact: ledger == last_match + 1,
-                });
-                break;
-            }
-            last_match = ledger;
-        }
+        divergence = first_divergence(input.coverage.from_ledger, &index, indexed, &readings)?;
         status = if delta == 0 {
             Status::Match
         } else {
@@ -269,18 +342,6 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
         };
         indexed_raw = Some(indexed.to_string());
         delta_raw = Some(delta.to_string());
-    }
-
-    let mut code_hashes: Vec<String> = Vec::new();
-    for hash in baseline
-        .into_iter()
-        .chain(&input.checkpoints)
-        .chain(observation)
-        .filter_map(|o| o.code_hash.clone())
-    {
-        if code_hashes.last() != Some(&hash) {
-            code_hashes.push(hash);
-        }
     }
 
     let mut report = Report {
@@ -303,10 +364,10 @@ pub fn evaluate(input: &EvaluationInput) -> Result<Report> {
         contract_raw: observation.map(|o| o.balance_raw.clone()),
         delta_raw,
         divergence,
-        code_hashes,
-        coverage: coverage.clone(),
-        counts,
-        movements,
+        code_hashes: code_hashes(input),
+        coverage: input.coverage.clone(),
+        counts: index.counts,
+        movements: index.movements,
         series,
         scenario: input.scenario.clone(),
         report_digest: String::new(),

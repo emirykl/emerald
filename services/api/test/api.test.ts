@@ -1,14 +1,14 @@
-import type { AppInfo, ReportEnvelope, Run } from "@emerald/sdk";
-import { schema } from "@emerald/sdk/schema";
+import type { AppInfo, ReportEnvelope, Run } from "emerald-sdk";
+import { schema } from "emerald-sdk/schema";
 import Ajv from "ajv";
 import { unzipSync } from "fflate";
 import { expect, test } from "vitest";
-import { type App, browser, type Browser, finished, recorded, scanBody, start } from "./helpers.ts";
+import { browser, type Browser, finished, recorded, scanBody, start } from "./helpers.ts";
 
 const info = async (call: Browser) => (await call("GET", "/v1/info")).json<AppInfo>();
 
-async function scan(app: App, call: Browser, id: string) {
-  const response = await call("POST", "/v1/scans", scanBody(app, id, await info(call)));
+async function scan(call: Browser, id: string) {
+  const response = await call("POST", "/v1/scans", scanBody(id, await info(call)));
   expect(response.statusCode, response.body).toBe(202);
   const run = await finished(call, response.json<Run>().runId);
   expect(run).toMatchObject({ status: "complete", errorCode: null });
@@ -21,7 +21,7 @@ test("scans reproduce all three recorded results through the full pipeline", asy
   const validate = new Ajv({ strict: false }).addSchema(schema, "s").getSchema("s#/$defs/ReportEnvelope")!;
   for (const id of ["silent-accrual", "compliant-accrual", "missing-history"]) {
     const expected = recorded(id);
-    const envelope = await scan(app, call, id);
+    const envelope = await scan(call, id);
     expect(validate(envelope), JSON.stringify(validate.errors)).toBe(true);
     expect(envelope.report).toMatchObject({
       status: expected.status,
@@ -38,7 +38,7 @@ test("scans reproduce all three recorded results through the full pipeline", asy
 test("the first reading of an address is never a match", async () => {
   const app = await start();
   const call = browser(app);
-  const { baselineId: _, ...body } = scanBody(app, "standard", await info(call));
+  const { baselineId: _, ...body } = scanBody("standard", await info(call));
   const run = await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
   const envelope = (await call("GET", `/v1/reports/${run.reportId}`)).json<ReportEnvelope>();
   expect(envelope.report).toMatchObject({ status: "INCONCLUSIVE", reasonCodes: ["BASELINE_MISSING"], deltaRaw: null });
@@ -48,12 +48,12 @@ test("the first reading of an address is never a match", async () => {
 test("idempotency key: same body returns the run, another body is refused", async () => {
   const app = await start({ workers: 0 });
   const call = browser(app);
-  const body = scanBody(app, "standard", await info(call));
+  const body = scanBody("standard", await info(call));
   const headers = { "idempotency-key": "key-12345678" };
   const first = (await call("POST", "/v1/scans", body, headers)).json<Run>();
   const again = (await call("POST", "/v1/scans", body, headers)).json<Run>();
   expect(again.runId).toBe(first.runId);
-  const other = await call("POST", "/v1/scans", scanBody(app, "silent-accrual", await info(call)), headers);
+  const other = await call("POST", "/v1/scans", scanBody("silent-accrual", await info(call)), headers);
   expect(other.statusCode).toBe(409);
   // Another key, same open job.
   const reopened = (await call("POST", "/v1/scans", body, { "idempotency-key": "key-87654321" })).json<Run>();
@@ -63,7 +63,7 @@ test("idempotency key: same body returns the run, another body is refused", asyn
 test("bad input is refused before a job exists", async () => {
   const app = await start({ workers: 0 });
   const call = browser(app);
-  const body = scanBody(app, "standard", await info(call));
+  const body = scanBody("standard", await info(call));
   const post = async (change: object) => {
     const response = await call("POST", "/v1/scans", { ...body, ...change });
     const { code, reason, field } = response.json();
@@ -83,7 +83,7 @@ test("bad input is refused before a job exists", async () => {
 test("limits: rate limit sends Retry-After and a full queue is refused", async () => {
   const app = await start({ workers: 0, scansPerMinute: 1 });
   const call = browser(app);
-  const body = scanBody(app, "standard", await info(call));
+  const body = scanBody("standard", await info(call));
   await call("POST", "/v1/scans", body);
   const limited = await call("POST", "/v1/scans", body);
   expect(limited.statusCode).toBe(429);
@@ -100,9 +100,9 @@ test("limits: rate limit sends Retry-After and a full queue is refused", async (
 test("knowing an id gives another visitor nothing", async () => {
   const app = await start();
   const call = browser(app);
-  const { report } = await scan(app, call, "silent-accrual");
+  const { report } = await scan(call, "silent-accrual");
   const stranger = browser(app);
-  await stranger("POST", "/v1/scans", scanBody(app, "standard", await info(stranger)));
+  await stranger("POST", "/v1/scans", scanBody("standard", await info(stranger)));
   const path = `/v1/reports/${report.reportId}`;
   const [run] = await app.db.query("SELECT r.id FROM runs r JOIN reports p ON p.run_id = r.id WHERE p.id = $1", [report.reportId]);
   for (const [method, url] of [
@@ -117,7 +117,7 @@ test("knowing an id gives another visitor nothing", async () => {
 test("a shared summary is redacted and can be revoked", async () => {
   const app = await start();
   const call = browser(app);
-  const { report } = await scan(app, call, "silent-accrual");
+  const { report } = await scan(call, "silent-accrual");
   const { token } = (await call("POST", `/v1/reports/${report.reportId}/share`)).json();
   const stranger = browser(app);
   const shared = await stranger("GET", `/v1/shared/${token}`);
@@ -141,7 +141,7 @@ test("bundle, generated test and replay come from the same evidence", async () =
   expect((await call("GET", "/v1/reports/sample-silent-accrual/test")).body).toContain("token.accrue(&holder, &150_i128)");
   expect((await call("POST", "/v1/replays", { sampleId: "../../etc" })).statusCode).toBe(404);
 
-  const { report } = await scan(app, call, "silent-accrual");
+  const { report } = await scan(call, "silent-accrual");
   expect((await call("GET", `/v1/reports/${report.reportId}/test`)).statusCode).toBe(422);
 });
 

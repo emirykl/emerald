@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@emerald/sdk": "workspace:*",
+    "emerald-sdk": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.3",
     "tsx": "4.23.16",
     "zod": "4.6.7"

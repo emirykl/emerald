@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient, EmeraldApiError, type Run, type ScanRequest } from "@emerald/sdk";
+import { createClient, EmeraldApiError, type Run, type ScanRequest } from "emerald-sdk";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";

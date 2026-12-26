@@ -1,5 +1,5 @@
 import { hash } from "@stellar/stellar-sdk";
-import type { AppInfo } from "@emerald/sdk";
+import type { AppInfo } from "emerald-sdk";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Config } from "./config.ts";

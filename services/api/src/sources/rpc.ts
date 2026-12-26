@@ -9,7 +9,7 @@ import {
   TransactionBuilder,
   xdr,
 } from "@stellar/stellar-sdk";
-import type { RawEvent } from "@emerald/sdk";
+import type { RawEvent } from "emerald-sdk";
 import { type Context, type Source, SourceError } from "./types.ts";
 
 const ATTEMPTS = 3;

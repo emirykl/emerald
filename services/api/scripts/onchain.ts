@@ -9,7 +9,7 @@
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { Account, Address, Contract, nativeToScVal, rpc, scValToNative, StrKey, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
-import { recordCommand, recordEntry } from "@emerald/sdk";
+import { recordCommand, recordEntry } from "emerald-sdk";
 import { loadConfig } from "../src/config.ts";
 import { createEngine } from "../src/engine.ts";
 

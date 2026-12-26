@@ -1,6 +1,6 @@
 "use client";
 
-import { formatLedger } from "@emerald/sdk";
+import { formatLedger } from "emerald-sdk";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { t } from "@/lib/messages";

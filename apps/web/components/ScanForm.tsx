@@ -1,6 +1,6 @@
 "use client";
 
-import { type AppInfo, EmeraldApiError, formatLedger } from "@emerald/sdk";
+import { type AppInfo, EmeraldApiError } from "emerald-sdk";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { t } from "@/lib/messages";

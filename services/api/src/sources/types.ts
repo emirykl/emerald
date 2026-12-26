@@ -1,4 +1,4 @@
-import type { LedgerRange, Observation, RawEvent } from "@emerald/sdk";
+import type { LedgerRange, Observation, RawEvent } from "emerald-sdk";
 
 export class SourceError extends Error {
   readonly code: string;

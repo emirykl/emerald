@@ -1,4 +1,4 @@
-import type { Movement, Report, Run, Status } from "@emerald/sdk";
+import type { Movement, Report, Run, Status } from "emerald-sdk";
 
 /** The one mapping from a result to its look. Text always accompanies it. */
 export const TONE = { MATCH: "match", MISMATCH: "diff", INCONCLUSIVE: "unknown" } as const satisfies Record<Status, string>;

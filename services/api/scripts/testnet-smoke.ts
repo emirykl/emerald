@@ -4,7 +4,7 @@
  * Exit 0 when both live scans agree with the recording, 2 when the demo is
  * older than the RPC history window, 1 on any other result.
  */
-import type { AppInfo, ReportEnvelope, Run } from "@emerald/sdk";
+import type { AppInfo, ReportEnvelope, Run } from "emerald-sdk";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 

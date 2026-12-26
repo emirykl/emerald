@@ -1,6 +1,6 @@
 "use client";
 
-import type { Report } from "@emerald/sdk";
+import type { Report } from "emerald-sdk";
 import { t } from "@/lib/messages";
 import { useAmounts } from "./ui";
 

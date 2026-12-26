@@ -4,7 +4,7 @@ import { createApp } from "../src/app.ts";
 import { type Config, loadConfig } from "../src/config.ts";
 import type { Source } from "../src/sources/types.ts";
 import type { Db } from "../src/db.ts";
-import type { Report, Run } from "@emerald/sdk";
+import type { Report, Run } from "emerald-sdk";
 
 const fixtures = new URL("../../../fixtures/", import.meta.url);
 export const recorded = (id: string): Report =>
@@ -52,7 +52,7 @@ export async function finished(call: Browser, runId: string): Promise<Run> {
   throw new Error("run did not finish");
 }
 
-export function scanBody(app: App, id: string, info: { contracts: { contractId: string; baselineId: string }[] }) {
+export function scanBody(id: string, info: { contracts: { contractId: string; baselineId: string }[] }) {
   const report = recorded(id);
   const entry = info.contracts.find((c) => c.contractId === report.tokenId)!;
   return { network: "fixture", account: report.holder, contractId: report.tokenId, baselineId: entry.baselineId };

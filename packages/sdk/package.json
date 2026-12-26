@@ -1,11 +1,45 @@
 {
-  "name": "@emerald/sdk",
+  "name": "emerald-sdk",
   "version": "1.0.0",
+  "description": "Types, API client and exact amount formatting for Emerald, the Stellar token balance checker",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "token",
+    "balance",
+    "reconciliation"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/emirykl/emerald/tree/main/packages/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emirykl/emerald.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": "https://github.com/emirykl/emerald/issues",
   "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts"
+  },
+  "files": [
+    "dist",
+    "schema.json",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./schema.json": "./schema.json"
+    }
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",
@@ -20,20 +54,5 @@
     "typescript": "7.1.2",
     "vitest": "5.1.2",
     "@types/node": "24.10.1"
-  },
-  "description": "Types, API client and exact amount formatting for Emerald balance reports",
-  "files": [
-    "dist",
-    "schema.json",
-    "README.md"
-  ],
-  "publishConfig": {
-    "exports": {
-      ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "./schema.json": "./schema.json"
-    }
   }
 }

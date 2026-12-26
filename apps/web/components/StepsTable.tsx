@@ -1,6 +1,6 @@
 "use client";
 
-import { formatLedger, type Report } from "@emerald/sdk";
+import { formatLedger, type Report } from "emerald-sdk";
 import { t } from "@/lib/messages";
 import type { Step } from "@/lib/view";
 import { useAmounts } from "./ui";

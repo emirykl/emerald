@@ -1,6 +1,6 @@
 "use client";
 
-import type { Run, RunPhase } from "@emerald/sdk";
+import type { Run, RunPhase } from "emerald-sdk";
 import { useEffect, useRef } from "react";
 import { t } from "@/lib/messages";
 import { Button } from "./ui";

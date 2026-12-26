@@ -1,4 +1,4 @@
-import type { Manifest, Report } from "@emerald/sdk";
+import type { Manifest, Report } from "emerald-sdk";
 import { strFromU8, unzip } from "fflate";
 
 const LIMIT = 10 * 1024 * 1024;

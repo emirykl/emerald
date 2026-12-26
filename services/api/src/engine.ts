@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { EvaluationInput, RawEvent, Report } from "@emerald/sdk";
+import type { EvaluationInput, RawEvent, Report } from "emerald-sdk";
 
 export type BundleFile = { name: string; content: string };
 export type NormalizedRecord = {

@@ -1,4 +1,4 @@
-import { formatLedger } from "@emerald/sdk";
+import { formatLedger } from "emerald-sdk";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BalanceDiff } from "@/components/BalanceDiff";

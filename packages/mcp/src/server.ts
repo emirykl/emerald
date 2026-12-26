@@ -1,4 +1,4 @@
-import { type EmeraldClient, EmeraldApiError, type Report, type ReportEnvelope, shortId } from "@emerald/sdk";
+import { type EmeraldClient, EmeraldApiError, type Report, type ReportEnvelope, shortId } from "emerald-sdk";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatLedger, type Report } from "@emerald/sdk";
+import { formatLedger, type Report } from "emerald-sdk";
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { t } from "@/lib/messages";

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Coverage, EvaluationInput, Observation, ReadError, Report } from "@emerald/sdk";
+import type { Coverage, EvaluationInput, Observation, ReadError, Report } from "emerald-sdk";
 import { type Engine, EngineFailure } from "./engine.ts";
 import { sleep } from "./sources/rpc.ts";
 import { type Context, type Source, SourceError } from "./sources/types.ts";

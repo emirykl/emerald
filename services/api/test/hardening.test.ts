@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { loadConfig } from "../src/config.ts";
 import { createEngine } from "../src/engine.ts";
-import type { Run } from "@emerald/sdk";
+import type { Run } from "emerald-sdk";
 import { browser, finished, recorded, scanBody, start } from "./helpers.ts";
 
 test("logs hold no address, id, session or query", async () => {
@@ -10,7 +10,7 @@ test("logs hold no address, id, session or query", async () => {
   try {
     const app = await start({ log: true });
     const call = browser(app);
-    const body = scanBody(app, "silent-accrual", (await call("GET", "/v1/info")).json());
+    const body = scanBody("silent-accrual", (await call("GET", "/v1/info")).json());
     const response = await call("POST", "/v1/scans", body);
     const run = await finished(call, response.json<Run>().runId);
     await call("GET", `/v1/reports/${run.reportId}?note=private`);
@@ -55,7 +55,7 @@ test("malformed input is refused and never breaks the server", async () => {
 test("a visitor can cancel only an open scan", async () => {
   const app = await start({ workers: 0 });
   const call = browser(app);
-  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const body = scanBody("standard", (await call("GET", "/v1/info")).json());
   const { runId } = (await call("POST", "/v1/scans", body)).json<Run>();
   expect((await call("POST", `/v1/scans/${runId}/cancel`)).json().status).toBe("cancelled");
   expect((await call("POST", `/v1/scans/${runId}/cancel`)).json().status).toBe("cancelled");
@@ -65,7 +65,7 @@ test("a visitor can cancel only an open scan", async () => {
 test("a broken engine fails the scan and never becomes a balance result", async () => {
   const app = await start({ engineBin: "/usr/bin/false" });
   const call = browser(app);
-  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const body = scanBody("standard", (await call("GET", "/v1/info")).json());
   const run = await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
   expect(run).toMatchObject({ status: "failed", reportId: null });
   expect(run.errorCode).toBeTruthy();
@@ -75,7 +75,7 @@ test("a broken engine fails the scan and never becomes a balance result", async 
 test("metrics count runs without naming anyone", async () => {
   const app = await start();
   const call = browser(app);
-  const body = scanBody(app, "missing-history", (await call("GET", "/v1/info")).json());
+  const body = scanBody("missing-history", (await call("GET", "/v1/info")).json());
   await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
   const metrics = await call("GET", "/v1/metrics");
   expect(metrics.json()).toMatchObject({ runs: 1, completed: 1, failed: 0 });
@@ -96,7 +96,7 @@ test("wrong settings stop the start", () => {
 test("the session cookie is closed to scripts and marked secure behind HTTPS", async () => {
   const app = await start({ workers: 0, secureCookie: true });
   const call = browser(app);
-  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const body = scanBody("standard", (await call("GET", "/v1/info")).json());
   const cookie = String((await call("POST", "/v1/scans", body)).headers["set-cookie"]);
   for (const flag of ["HttpOnly", "Secure", "SameSite=Lax"]) expect(cookie).toContain(flag);
 });

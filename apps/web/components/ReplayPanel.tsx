@@ -1,6 +1,6 @@
 "use client";
 
-import { type CompareBlock, compareBlock, type ReplayResult, type Report } from "@emerald/sdk";
+import { type CompareBlock, compareBlock, type ReplayResult, type Report } from "emerald-sdk";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";

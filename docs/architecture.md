@@ -1,12 +1,10 @@
 # Architecture
 
-```
-address ─► web (Next.js) ─► API (Fastify) ─► PostgreSQL queue ─► worker
-                                                               │      │
-                                        Stellar RPC or fixtures┘      └► Rust engine
-                                                                          │
-                              web report · CLI replay · CI ◄── evidence bundle
-```
+How Emerald reaches a result, what it stores and where its limits are. The [README](../README.md) explains how to run it.
+
+[Components](#components) · [Life of a scan](#life-of-a-scan) · [The engine](#the-engine) · [Reading Stellar](#reading-stellar) · [Queue and storage](#queue-and-storage) · [Evidence bundles](#evidence-bundles) · [Contracts](#contracts) · [Security](#security) · [Measurements](#measurements) · [Differences from the PRD](#differences-from-the-prd)
+
+## Components
 
 | Path | Role |
 | --- | --- |
@@ -15,29 +13,135 @@ address ─► web (Next.js) ─► API (Fastify) ─► PostgreSQL queue ─►
 | `contracts/registry` | Optional public record of a report digest |
 | `contracts/fixtures` | Demo tokens and the harness that records them |
 | `schema` | One JSON Schema. TypeScript types are generated from it and tests validate against it |
-| `packages/sdk` | Types, API client, exact number formatting, release comparison check |
+| `packages/sdk` | `emerald-sdk`: types, API client, exact number formatting, release comparison check |
 | `packages/mcp` | Three read-only MCP tools on top of the API client |
 | `services/api` | HTTP API, queue, worker, RPC and fixture adapters |
 | `apps/web` | Scan, report and lab screens |
 | `fixtures` | Recorded evidence bundles |
 
-## Decisions
+The worker, the CLI and CI run the same engine binary, so the rules live in one place. TypeScript passes a status through and never derives one.
 
-**Rules live in one place.** The worker, the CLI and CI run the same binary. TypeScript never decides a result. The worker keeps its own running total, and a run fails if that total differs from the engine's.
+## Life of a scan
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant A as API
+  participant D as PostgreSQL
+  participant W as Worker
+  participant R as Stellar RPC
+  participant E as Rust engine
+  C->>A: POST /v1/scans
+  A->>D: store run (queued)
+  A-->>C: 202 runId
+  W->>D: claim run, take lease
+  W->>R: check network and baseline ledger hash
+  W->>R: simulate observer, giving B1 at L1
+  loop until the cursor covers L1
+    W->>R: getEvents after L0
+    W->>E: normalize
+    W->>D: commit page, cursor and running total
+  end
+  W->>E: evaluate
+  E-->>W: report and bundle files
+  W->>D: store report (complete)
+  C->>A: GET /v1/scans/{id}, then the report
+```
+
+L1 is fixed before events are read, so the end of the range cannot move during a scan.
+
+A run is `queued`, `running`, `complete`, `failed` or `cancelled`. That is separate from the result: only a `complete` run has a report, and a failed run has an error code instead of a status.
+
+## The engine
+
+The engine is a pure function from an evaluation input to a report. It has no clock, no network and no randomness. The worker passes the report id and the time in.
+
+`evaluate` works in this order:
+
+1. **Versions.** Another schema major version or another rule version is refused with a technical error.
+2. **Preconditions.** Each missing piece of evidence adds a reason code: no baseline, no reading, another network, ledgers that do not line up, a source behind L1, or a gap in the history.
+3. **Select events.** Only successful events of this contract in `(L0, L1]` count. An exact duplicate id is counted once. The same id with different content, or events out of order, is a technical error.
+4. **Apply events.** Each event is decoded from raw XDR and applied with checked i128 arithmetic. Overflow is a technical error, not a result.
+5. **Compare.** Only when no reason code was added. A zero difference is MATCH, anything else is MISMATCH with `DELTA_NONZERO`.
+6. **Locate.** Readings between L0 and L1 narrow down where the balances first differ. `exact` is true only when the last equal and the first different reading are on consecutive ledgers.
+
+### Events
+
+| Event | Effect on the inspected address |
+| --- | --- |
+| `transfer` | Adds for the receiver, subtracts for the sender, zero when both are the same |
+| `mint` | Adds |
+| `burn`, `clawback` | Subtracts |
+| `approve`, `set_admin`, `set_authorized` | None |
+| Any other event that names the address | `FORMAT_UNKNOWN` |
+| Any other event that does not | Counted, no effect |
+| A known event that cannot be read | `FORMAT_UNKNOWN`, because its parties are unknown |
+
+An amount is a plain i128 or a map with an `amount` field. A muxed id is stored, and the amount goes to the base address once. Older asset contract events put the admin before the affected party in `mint` and `clawback`. Both layouts are read.
+
+After an event that cannot be interpreted, or a gap, the report states no running balance. The chart leaves a hole there.
+
+## Reading Stellar
 
 **Same ledger.** The observer returns the balance with `ledger.sequence()` and the network id. A reading counts only if that sequence equals the `latestLedger` of the same RPC response. Twelve consecutive Testnet simulations across several ledgers were equal on 22 December 2026. If they ever differ the result is `LEDGER_UNALIGNED`.
 
 **An empty page is not the end.** `getEvents` scans about 10,000 ledgers per request, so a quiet token returns empty pages in the middle of its history. The ledger inside the cursor shows how far the scan got, and the worker continues until it covers L1. Stopping at the first empty page would produce false results.
 
-**Resumable work.** A page, its cursor and the running total are committed together. Workers hold a lease with a random token. After a crash another worker resumes from the cursor, and the old one can no longer write.
+**A cursor can stop inside a ledger.** A cursor that points at an event does not close its ledger, because more events of that ledger may follow. Coverage then ends one ledger earlier.
 
-**Ownership.** Visitors are anonymous. A random cookie identifies them and the database stores only its hash. A report id alone gives no access. Shared links use a separate revocable token and return a redacted summary.
+**A stuck source.** A cursor that repeats while the source is already past L1 ends the scan as incomplete. If the source is behind L1, the worker waits up to 30 seconds.
 
-**Replay does not trust the report.** The manifest carries every input that is not in the data files. The CLI recomputes the report from those and then compares it with the saved one.
+**Network resets.** A stored baseline keeps its ledger hash. If the same ledger now has another hash, the baseline is invalidated.
 
-**On-chain records never touch a key.** Emerald shows what would become public and prints a command. The publisher runs it with Stellar CLI. The inspected address is not recorded. A record shows that a report is unchanged, not that its data is true.
+**Retries.** An RPC call is tried three times with growing, randomized delays and respects `Retry-After`. A JSON-RPC error is an answer and is not repeated.
 
-**MCP answers are redacted.** They go to a model provider, so addresses are shortened and transactions left out unless the caller asks for details. The server has its own anonymous session and cannot read reports made in a browser. Statuses are copied from the engine.
+## Queue and storage
+
+PostgreSQL holds both the queue and the evidence. Without `DATABASE_URL` the API uses an in-process PostgreSQL (PGlite) that is empty on every start.
+
+| Table | Content |
+| --- | --- |
+| `runs` | One scan: request, status, cursor, running total and lease |
+| `snapshots` | Contract readings, unique per network, token, holder, ledger and source |
+| `events` | Raw XDR and decoded fields, unique per network and event id |
+| `run_events` | Which run used which event |
+| `reports` | The result and the four bundle files |
+
+Amounts are `NUMERIC(39,0)` limited to the i128 range. Muxed ids are limited to u64.
+
+**Resumable work.** A page, its cursor and the running total are committed together. Workers hold a 60-second lease with a random token and renew it every second. After a crash another worker resumes from the cursor, and the old one can no longer write.
+
+**Two totals.** The running total is kept by the worker, apart from the engine's own sum. A run fails with `TOTAL_MISMATCH` if they differ.
+
+**Idempotency.** The same key and body return the same run. The same key with another body gives 409. An identical scan that is still open is returned instead of a second one.
+
+**Retention.** Runs and reports are deleted after 24 hours. Events and readings go once nothing refers to them.
+
+## Evidence bundles
+
+`report.json`, `observations.json` and `events.ndjson` hold the result and its evidence. `manifest.json` holds every other input and the SHA-256 of those three files.
+
+A replay checks the versions and the file list, then the digests. It recomputes the report from the manifest and the two evidence files, and compares the result with the saved one field by field. The saved report is never an input. Files over 10 MB are refused, and file names in a manifest are never used as paths.
+
+| Change to a bundle | Outcome |
+| --- | --- |
+| A file is edited | `BUNDLE_MODIFIED`, exit 3 |
+| The report is edited and its digest updated | `REPORT_MISMATCH`, exit 3 |
+| Evidence and report are both rebuilt | Accepted. Digests do not show who produced a bundle |
+
+## Contracts
+
+**Observer.** One function, `observe(token, holder)`. It has no storage, no authorization and no events, and it is simulated, never submitted.
+
+**Registry.** `record(publisher, digest, entry)` needs the publisher's signature and cannot be overwritten. Emerald never touches a key: it shows what would become public and prints a command that the publisher runs with Stellar CLI. The inspected address is not recorded. A record shows that a report is unchanged, not that its data is true.
+
+**Fixtures.** Three tokens share one core and differ only in how they accrue. The harness runs the same actions on each. A test checks that the committed bundles equal a fresh run.
+
+## Reports, sharing and MCP
+
+Visitors are anonymous. A random cookie identifies them and the database stores only its hash. A report id alone gives no access. Shared links use a separate revocable token and return a redacted summary.
+
+MCP answers go to a model provider, so holder addresses are shortened and transactions left out unless the caller asks for details. The server has its own anonymous session and cannot read reports made in a browser. Statuses are copied from the engine.
 
 ## Security
 
@@ -80,7 +184,8 @@ Taken on 22 December 2026 on one Apple silicon laptop. These are lab values, not
 - **Extra reason codes.** `BALANCE_UNREADABLE` was added. `NETWORK_MISMATCH` is refused before a job starts, and the engine also reports it as INCONCLUSIVE, because sections 9 and 23 differ.
 - **Release comparison** is part of the lab, as sections 6 and 14 ask, although section 3 lists it under P1.
 - **External wallet backend** balances are not shown.
-- **P1.** The TypeScript package builds and installs from its tarball, but it is not published to npm. Raven is not integrated.
+- **P1.** The TypeScript package is named `emerald-sdk`. Raven is not integrated.
+- **Demo video.** The submission does not ask for one, so section 15 was not carried out.
 - **P2.** Mainnet, asset discovery, long-term archive, notifications and the ecosystem panel are not built.
 - **Project skills.** The files under `.claude/skills` were written from sections 16–20 to replace the missing kit.
 - **Not measured.** Core Web Vitals from real users.

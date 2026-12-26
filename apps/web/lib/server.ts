@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient, EmeraldApiError } from "@emerald/sdk";
+import { createClient, EmeraldApiError } from "emerald-sdk";
 import { cookies } from "next/headers";
 import { apiUrl } from "./api-url";
 

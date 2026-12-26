@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report, Run } from "@emerald/sdk";
+import type { Report, Run } from "emerald-sdk";
 import { strToU8, zipSync } from "fflate";
 import { expect, test } from "vitest";
 import { readLocalBundle } from "../lib/bundle.ts";

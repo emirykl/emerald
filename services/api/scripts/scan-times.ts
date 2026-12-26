@@ -1,5 +1,5 @@
 /** P95 of complete scans, recorded data and live network kept apart. `pnpm --filter @emerald/api scan-times` */
-import type { AppInfo, Run } from "@emerald/sdk";
+import type { AppInfo, Run } from "emerald-sdk";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 

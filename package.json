@@ -11,7 +11,7 @@
   "scripts": {
     "engine": "cargo build --profile cli -p emerald-engine",
     "dev": "node scripts/dev.mjs",
-    "schema": "pnpm --filter @emerald/sdk generate",
+    "schema": "pnpm --filter emerald-sdk generate",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm --filter @emerald/web build",

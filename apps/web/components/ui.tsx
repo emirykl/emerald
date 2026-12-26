@@ -1,6 +1,6 @@
 "use client";
 
-import { EmeraldApiError, formatAmount, type Report, shortId, type Status } from "@emerald/sdk";
+import { EmeraldApiError, formatAmount, type Report, shortId, type Status } from "emerald-sdk";
 import { type HTMLMotionProps, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { t } from "@/lib/messages";

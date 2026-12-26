@@ -20,7 +20,7 @@ import {
   TransactionBuilder,
   type xdr,
 } from "@stellar/stellar-sdk";
-import type { EvaluationInput, Observation, RawEvent, ScenarioAction, Status } from "@emerald/sdk";
+import type { EvaluationInput, Observation, RawEvent, ScenarioAction, Status } from "emerald-sdk";
 import { loadConfig } from "../src/config.ts";
 import { createEngine } from "../src/engine.ts";
 import { rpcSource, sleep } from "../src/sources/rpc.ts";

@@ -1,4 +1,4 @@
-import { formatAmount, formatLedger, type ReportListItem } from "@emerald/sdk";
+import { formatAmount, formatLedger, type ReportListItem } from "emerald-sdk";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusText } from "@/components/ui";

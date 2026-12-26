@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createClient, type Report } from "@emerald/sdk";
+import { createClient, type Report } from "emerald-sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { expect, test } from "vitest";

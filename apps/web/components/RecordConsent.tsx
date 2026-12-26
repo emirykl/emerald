@@ -1,6 +1,6 @@
 "use client";
 
-import { recordCommand, type Report } from "@emerald/sdk";
+import { recordCommand, type Report } from "emerald-sdk";
 import { useState } from "react";
 import { t } from "@/lib/messages";
 

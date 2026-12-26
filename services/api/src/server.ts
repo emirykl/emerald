@@ -14,8 +14,8 @@ import {
   type SharedSummary,
   type TokenInfo,
   shortId,
-} from "@emerald/sdk";
-import { schema } from "@emerald/sdk/schema";
+} from "emerald-sdk";
+import { schema } from "emerald-sdk/schema";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { strToU8, zipSync } from "fflate";
 import type { BundleFile, Engine } from "./engine.ts";

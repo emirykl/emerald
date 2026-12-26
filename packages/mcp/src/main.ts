@@ -1,4 +1,4 @@
-import { createClient } from "@emerald/sdk";
+import { createClient } from "emerald-sdk";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createMcpServer, sessionFetch } from "./server.ts";
 

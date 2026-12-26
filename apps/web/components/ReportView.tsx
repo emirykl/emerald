@@ -1,6 +1,6 @@
 "use client";
 
-import { formatLedger, type ReportEnvelope } from "@emerald/sdk";
+import { formatLedger, type ReportEnvelope } from "emerald-sdk";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";

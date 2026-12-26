@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Observations, RawEvent, Report } from "@emerald/sdk";
+import type { Observations, RawEvent, Report } from "emerald-sdk";
 import type { BundleFile } from "./engine.ts";
 
 export type Sample = {

@@ -190,7 +190,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@emerald/sdk':
+      emerald-sdk:
         specifier: workspace:*
         version: link:../../packages/sdk
       '@fontsource-variable/manrope':
@@ -239,7 +239,7 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@emerald/sdk':
+      emerald-sdk:
         specifier: workspace:*
         version: link:../sdk
       '@modelcontextprotocol/sdk':
@@ -285,7 +285,7 @@ importers:
       '@electric-sql/pglite':
         specifier: 0.6.3
         version: 0.6.3
-      '@emerald/sdk':
+      emerald-sdk:
         specifier: workspace:*
         version: link:../../packages/sdk
       '@fastify/cookie':

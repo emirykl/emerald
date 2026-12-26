@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { ReportEnvelope, Run } from "@emerald/sdk";
+import type { ReportEnvelope, Run } from "emerald-sdk";
 import { expect, test } from "vitest";
 import { cursorCoverage, jsonRpc, rpcSource } from "../src/sources/rpc.ts";
 import type { EventPage, Source } from "../src/sources/types.ts";
@@ -94,7 +94,7 @@ async function scripted(pages: (query: { cursor: string | null }, n: number) => 
   };
   const app = await start({}, { source });
   const call = browser(app);
-  const body = scanBody(app, "standard", (await call("GET", "/v1/info")).json());
+  const body = scanBody("standard", (await call("GET", "/v1/info")).json());
   const run = await finished(call, (await call("POST", "/v1/scans", body)).json<Run>().runId);
   const envelope = run.reportId ? (await call("GET", `/v1/reports/${run.reportId}`)).json<ReportEnvelope>() : null;
   return { run, report: envelope?.report, calls };

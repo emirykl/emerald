@@ -23,7 +23,7 @@ const config: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   outputFileTracingRoot: root,
   turbopack: { root },
-  transpilePackages: ["@emerald/sdk"],
+  transpilePackages: ["emerald-sdk"],
   poweredByHeader: false,
   async headers() {
     return [

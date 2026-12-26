@@ -13,7 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@emerald/sdk": "workspace:*",
+    "emerald-sdk": "workspace:*",
     "@fontsource-variable/manrope": "^5.2.0",
     "@tanstack/react-query": "5.108.9",
     "fflate": "0.8.4",
