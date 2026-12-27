@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" width="112" alt="Emerald logo: a green emerald">
+
 # Emerald
 
 [![CI](https://github.com/emirykl/emerald/actions/workflows/ci.yml/badge.svg)](https://github.com/emirykl/emerald/actions/workflows/ci.yml)

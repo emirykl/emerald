@@ -77,11 +77,7 @@ export function Gem({ state = "idle" }: { state?: GemState }) {
   );
 }
 
+/** One frame of the stone. Decoration beside the name. */
 export function GemMark() {
-  return (
-    <svg width="28" height="21" viewBox="0 0 280 210" aria-hidden="true" focusable="false">
-      <polygon points={points(RINGS[0]!)} fill="#17a673" />
-      <polygon points={points(RINGS[2]!)} fill="#c4f4de" />
-    </svg>
-  );
+  return <img src="/mark.png" width="32" height="24" alt="" />;
 }
