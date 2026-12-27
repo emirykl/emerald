@@ -25,6 +25,6 @@ Mainnet, asset discovery, long-term event archive, notifications.
 - [x] Check the README links
 - [x] Say in `docs/pilot.md` that there was no outside trial
 - [x] Publish [`emerald-sdk`](https://www.npmjs.com/package/emerald-sdk) to npm
-- [ ] 28 December: run `pnpm testnet:demo` and `pnpm testnet:smoke`. The recording of 22 December leaves the RPC history window on 29 December. Update the contract links in `README.md` and tag the result
+- [x] 27 December: run `pnpm testnet:demo` and `pnpm testnet:smoke` and update the contract links in `README.md`. This recording leaves the RPC history window on 3 January
 
 Introduction video: https://youtu.be/gkiUSNQNz24. The rules make a video optional.
