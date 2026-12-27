@@ -158,7 +158,8 @@ MCP answers go to a model provider, so holder addresses are shortened and transa
 
 - Settings: `APP_MODE=testnet`, `PORT=4000`, `COOKIE_SECURE=true`, `CLIENT_IP_HEADER=x-emerald-client`.
 - The binding hides the visitor's address, so the web app names it in that header. Without it all visitors would share one rate limit.
-- Without `DATABASE_URL` the database lives in the memory of the container. New reports disappear when the container stops after a few idle minutes. The samples always work.
+- `DATABASE_URL` points to a Neon PostgreSQL database. It is required here: Vercel starts more than one API container under load, and an in-process database would give each its own runs and reports.
+- A container that stops during a scan loses nothing. Another one resumes from the last stored page.
 
 ## Measurements
 
