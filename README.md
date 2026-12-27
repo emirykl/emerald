@@ -1,6 +1,7 @@
 # Emerald
 
 [![CI](https://github.com/emirykl/emerald/actions/workflows/ci.yml/badge.svg)](https://github.com/emirykl/emerald/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/emerald-sdk?label=emerald-sdk&color=075E47)](https://www.npmjs.com/package/emerald-sdk)
 [![License](https://img.shields.io/badge/license-Apache--2.0-075E47)](LICENSE)
 
 **Can a wallet rebuild this Stellar token balance from its events?**
@@ -8,6 +9,8 @@
 Emerald adds a token's events to a trusted starting balance, reads the balance from the contract at the same ledger, and compares the two. Every report comes with an evidence bundle that anyone can replay offline.
 
 It only reads. It needs no wallet connection and no secret key.
+
+![A report recorded on Testnet: the events add up to 700 shares, the contract reports 850](docs/images/report.jpg)
 
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Demo](#the-demo-scenario) · [CLI and CI](#replay-a-report) · [SDK](#typescript-sdk) · [API](#http-api) · [Limits](#limits)
 
@@ -22,6 +25,15 @@ Emerald makes that difference visible before a token is released or listed:
 | A token developer | Whether your events explain every balance change, with a failing test if they do not |
 | A wallet or index developer | Whether you can derive this token's balance or must read it from the contract |
 | A token holder | Whether the two sources agree for your address |
+
+## Ways to use it
+
+| You want to | Use |
+| --- | --- |
+| Check an address in the browser | The [web app](#quick-start) |
+| Replay a report offline or fail a build | The [`emerald` CLI](#replay-a-report) and the [workflow example](examples/github-actions/emerald.yml) |
+| Read reports from your own code | [`emerald-sdk`](#typescript-sdk) on npm, or the [HTTP API](#http-api) |
+| Ask from an AI assistant | The read-only [MCP server](#mcp-server) |
 
 ## Results
 
@@ -169,7 +181,13 @@ A bundle is a folder of four files:
 
 ## TypeScript SDK
 
-`emerald-sdk` contains the report types, an API client, exact amount formatting and the JSON Schema. It has no runtime dependencies.
+[`emerald-sdk`](https://www.npmjs.com/package/emerald-sdk) contains the report types, an API client, exact amount formatting and the JSON Schema. It has no runtime dependencies.
+
+```sh
+npm install emerald-sdk
+```
+
+The client talks to an Emerald API that you run yourself. There is no public server. This example uses `pnpm dev`. With Docker Compose the address is `http://localhost:3000/api`.
 
 ```ts
 import { createClient, formatAmount } from "emerald-sdk";
@@ -228,7 +246,7 @@ pnpm report:onchain verify fixtures/testnet-silent-accrual <publisher G address>
 | [`contracts`](contracts) | Observer, report registry and demo tokens |
 | [`services/api`](services/api) | HTTP API, queue, worker and RPC adapter |
 | [`apps/web`](apps/web) | Scan, report and lab screens |
-| [`packages/sdk`](packages/sdk) | `emerald-sdk` |
+| [`packages/sdk`](packages/sdk) | `emerald-sdk`, published on npm |
 | [`packages/mcp`](packages/mcp) | MCP server |
 | [`schema`](schema) | JSON Schema shared by the engine, the API and the SDK |
 | [`fixtures`](fixtures) | Recorded evidence bundles |
