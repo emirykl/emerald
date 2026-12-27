@@ -185,7 +185,7 @@ Taken on 22 December 2026 on one Apple silicon laptop. These are lab values, not
 - **Release comparison** is part of the lab, as sections 6 and 14 ask, although section 3 lists it under P1.
 - **External wallet backend** balances are not shown.
 - **P1.** The TypeScript package is named `emerald-sdk`. Raven is not integrated.
-- **Demo video.** The submission does not ask for one, so section 15 was not carried out.
+- **Demo video.** A 38 second introduction replaces the 90 second demo of section 15. The rules make a video optional.
 - **P2.** Mainnet, asset discovery, long-term archive, notifications and the ecosystem panel are not built.
 - **Project skills.** The files under `.claude/skills` were written from sections 16–20 to replace the missing kit.
 - **Not measured.** Core Web Vitals from real users.

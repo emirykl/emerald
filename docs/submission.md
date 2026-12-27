@@ -27,4 +27,4 @@ Mainnet, asset discovery, long-term event archive, notifications.
 - [x] Publish [`emerald-sdk`](https://www.npmjs.com/package/emerald-sdk) to npm
 - [ ] 28 December: run `pnpm testnet:demo` and `pnpm testnet:smoke`. The recording of 22 December leaves the RPC history window on 29 December. Update the contract links in `README.md` and tag the result
 
-A demo video is not required.
+Introduction video: https://youtu.be/gkiUSNQNz24. The rules make a video optional.
