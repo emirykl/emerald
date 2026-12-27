@@ -6,6 +6,7 @@ Emerald helps Stellar developers test whether a wallet can reconstruct a token b
 
 ## What works today
 
+- A live app on Testnet, no installation needed: https://emerald-protocol.vercel.app
 - Live scans on Stellar Testnet with a same-ledger balance reading from an observer contract
 - Three results: match, mismatch and inconclusive with a reason
 - Evidence bundles that replay offline with fixed exit codes for CI
