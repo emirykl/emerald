@@ -346,7 +346,7 @@ pnpm report:onchain verify fixtures/testnet-silent-accrual <publisher G address>
 - Tokens are treated as hostile input: event size, page count and claimed decimals are limited.
 - The containers run read-only, without Linux capabilities. Only the web port is published, and only on your machine.
 
-[docs/architecture.md](docs/architecture.md#security) lists the settings for a public server and one known gap in the content security policy.
+[docs/architecture.md](docs/architecture.md#security) lists the settings for a public server and explains the content security policy.
 
 ## Measurements
 
@@ -361,6 +361,7 @@ Taken on one laptop on 22 December 2026. Longer ranges need more pages. [docs/ar
 
 ```sh
 cargo test --workspace   # accounting rules, contracts, exit codes, tampering
+pnpm lint
 pnpm typecheck
 pnpm test                # schema, SDK, API, store, RPC paging, MCP, view logic
 pnpm build && pnpm e2e   # browser flows at 320, 390, 768 and 1440 px

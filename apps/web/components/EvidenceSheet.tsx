@@ -17,7 +17,9 @@ export function EvidenceSheet({ step, previous, report, onClose }: Props) {
   const wide = useWide();
   const sheet = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
-  close.current = onClose;
+  useEffect(() => {
+    close.current = onClose;
+  });
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -48,7 +50,7 @@ export function EvidenceSheet({ step, previous, report, onClose }: Props) {
 
   const show = (raw: string | null) => (raw === null ? t.cards.unknown : number(raw));
   const unexplained =
-    step.movements.length === 0 && step.contract !== null && previous?.contract != null && step.contract !== previous.contract;
+    step.movements.length === 0 && step.contract !== null && previous !== undefined && previous.contract !== null && step.contract !== previous.contract;
   const offset = wide ? { x: 24 } : { y: 16 };
 
   return (

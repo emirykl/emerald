@@ -12,6 +12,7 @@
     "engine": "cargo build --profile cli -p emerald-engine",
     "dev": "node scripts/dev.mjs",
     "schema": "pnpm --filter emerald-sdk generate",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build": "pnpm --filter @emerald/web build",
@@ -20,5 +21,8 @@
     "testnet:smoke": "pnpm --filter @emerald/api testnet:smoke",
     "report:onchain": "pnpm --filter @emerald/api report:onchain",
     "mcp": "pnpm --silent --filter @emerald/mcp start"
+  },
+  "devDependencies": {
+    "oxlint": "1.99.0"
   }
 }

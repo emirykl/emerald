@@ -21,4 +21,4 @@ Compares an event-derived Stellar token balance with the contract's own reading 
 
 ## Checks
 
-`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `pnpm typecheck`, `pnpm test`, `pnpm build && pnpm e2e`. Report `pnpm testnet:smoke` separately.
+`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build && pnpm e2e`. Report `pnpm testnet:smoke` separately.

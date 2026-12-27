@@ -203,6 +203,31 @@ test("the proxy refuses forged addresses, large bodies and operator routes", asy
   }
 });
 
+test("only scripts with the nonce of the response run", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  for (const path of ["/scan", "/reports", "/reports/sample-silent-accrual", "/lab", "/help", "/no-such-page"]) {
+    const response = await page.goto(path, { waitUntil: "networkidle" });
+    const csp = (await response!.headerValue("content-security-policy"))!;
+    const scripts = csp.split("; ").find((rule) => rule.startsWith("script-src"))!;
+    expect(scripts).toMatch(/'nonce-[^']+'/);
+    expect(scripts).not.toContain("unsafe");
+    expect(errors.filter((text) => /security policy/i.test(text)), path).toEqual([]);
+  }
+
+  const nonce = async () => /'nonce-([^']+)'/.exec((await page.request.get("/help")).headers()["content-security-policy"] ?? "")![1];
+  expect(await nonce()).not.toBe(await nonce());
+
+  await page.goto("/help");
+  await page.evaluate(() => {
+    const script = document.createElement("div");
+    script.innerHTML = `<img src="data:," onerror="window.injected = true">`;
+    document.body.append(script);
+  });
+  await expect.poll(() => errors.some((text) => /security policy/i.test(text))).toBe(true);
+  expect(await page.evaluate(() => "injected" in window)).toBe(false);
+});
+
 test("private pages are never cached and static files are", async ({ request }) => {
   for (const path of ["/scan", "/reports", "/reports/silent-accrual", "/lab", "/api/v1/info", "/api/v1/reports"]) {
     expect((await request.get(path)).headers()["cache-control"], path).toContain("no-store");

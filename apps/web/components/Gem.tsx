@@ -79,5 +79,6 @@ export function Gem({ state = "idle" }: { state?: GemState }) {
 
 /** One frame of the stone. Decoration beside the name. */
 export function GemMark() {
+  // oxlint-disable-next-line nextjs/no-img-element -- a small fixed-size icon
   return <img src="/mark.png" width="32" height="24" alt="" />;
 }

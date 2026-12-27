@@ -150,7 +150,7 @@ MCP answers go to a model provider, so holder addresses are shortened and transa
 - Tokens are hostile input. Event size, page count and claimed decimals are limited.
 - The web server appends the real peer to `X-Forwarded-For`, so a client cannot choose the address that is rate limited. Set `TRUST_PROXY` to the number of proxies in front of the API.
 - Behind HTTPS set `COOKIE_SECURE=true` and a database password of your own, and let the proxy send HSTS.
-- Known gap: the content security policy allows inline scripts, which Next.js needs without nonces. No page renders HTML from data.
+- The content security policy of a page allows only scripts with the nonce of that response (`apps/web/proxy.ts`). Inline style attributes stay allowed, because components and the motion library set them. No page renders HTML from data.
 
 ## Hosting
 
