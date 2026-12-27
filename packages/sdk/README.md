@@ -8,7 +8,7 @@ The package has no runtime dependencies. It contains the report types, an API cl
 npm install emerald-sdk
 ```
 
-You need a running Emerald API. There is no public server: start one with `docker compose up --build` or `pnpm dev` from the [repository](https://github.com/emirykl/emerald#quick-start). `pnpm dev` serves the API on port 4000. Docker Compose does not publish that port, so use the web address there: `http://localhost:3000/api`.
+You need a running Emerald API. Use the live app on Testnet at `https://emerald-protocol.vercel.app/api`, or start your own with `docker compose up --build` or `pnpm dev` from the [repository](https://github.com/emirykl/emerald#quick-start). `pnpm dev` serves the API on port 4000. Docker Compose does not publish that port, so use the web address there: `http://localhost:3000/api`.
 
 ## Read a report
 

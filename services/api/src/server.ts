@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import { StrKey } from "@stellar/stellar-sdk";
@@ -35,6 +36,7 @@ export type ServerOptions = {
   networkId: string;
   scansPerMinute: number;
   trustProxy: number;
+  clientHeader: string | null;
   secureCookie: boolean;
   log: (entry: Record<string, unknown>) => void;
 };
@@ -114,7 +116,14 @@ export async function createServer(options: ServerOptions) {
     genReqId: () => randomUUID(),
   });
   await app.register(cookie);
-  await app.register(rateLimit, { max: 600, timeWindow: "1 minute" });
+  await app.register(rateLimit, {
+    max: 600,
+    timeWindow: "1 minute",
+    keyGenerator(request) {
+      const named = options.clientHeader && request.headers[options.clientHeader];
+      return typeof named === "string" && isIP(named) ? named : request.ip;
+    },
+  });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
     if (error instanceof HttpError) return reply.code(error.status).send(error.body);

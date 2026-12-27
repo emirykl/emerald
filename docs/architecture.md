@@ -2,7 +2,7 @@
 
 How Emerald reaches a result, what it stores and where its limits are. The [README](../README.md) explains how to run it.
 
-[Components](#components) · [Life of a scan](#life-of-a-scan) · [The engine](#the-engine) · [Reading Stellar](#reading-stellar) · [Queue and storage](#queue-and-storage) · [Evidence bundles](#evidence-bundles) · [Contracts](#contracts) · [Security](#security) · [Measurements](#measurements) · [Differences from the PRD](#differences-from-the-prd)
+[Components](#components) · [Life of a scan](#life-of-a-scan) · [The engine](#the-engine) · [Reading Stellar](#reading-stellar) · [Queue and storage](#queue-and-storage) · [Evidence bundles](#evidence-bundles) · [Contracts](#contracts) · [Security](#security) · [Hosting](#hosting) · [Measurements](#measurements) · [Differences from the PRD](#differences-from-the-prd)
 
 ## Components
 
@@ -151,6 +151,14 @@ MCP answers go to a model provider, so holder addresses are shortened and transa
 - The web server appends the real peer to `X-Forwarded-For`, so a client cannot choose the address that is rate limited. Set `TRUST_PROXY` to the number of proxies in front of the API.
 - Behind HTTPS set `COOKIE_SECURE=true` and a database password of your own, and let the proxy send HSTS.
 - Known gap: the content security policy allows inline scripts, which Next.js needs without nonces. No page renders HTML from data.
+
+## Hosting
+
+[emerald-protocol.vercel.app](https://emerald-protocol.vercel.app) runs both parts in one Vercel project (`vercel.json`). The API is the last stage of the `Dockerfile` and has no public route. Only the web app reaches it, through a service binding.
+
+- Settings: `APP_MODE=testnet`, `PORT=4000`, `COOKIE_SECURE=true`, `CLIENT_IP_HEADER=x-emerald-client`.
+- The binding hides the visitor's address, so the web app names it in that header. Without it all visitors would share one rate limit.
+- Without `DATABASE_URL` the database lives in the memory of the container. New reports disappear when the container stops after a few idle minutes. The samples always work.
 
 ## Measurements
 

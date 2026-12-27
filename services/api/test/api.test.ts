@@ -97,6 +97,17 @@ test("limits: rate limit sends Retry-After and a full queue is refused", async (
   expect((await browser(full)("POST", "/v1/scans", fresh)).json().code).toBe("QUEUE_FULL");
 });
 
+test("limits: visitors behind one web server are counted apart only when the header is trusted", async () => {
+  const send = async (app: Awaited<ReturnType<typeof start>>, address: string) =>
+    (await app.server.inject({ method: "POST", url: "/v1/scans", headers: { "x-emerald-client": address }, payload: {} })).statusCode;
+  for (const clientHeader of ["x-emerald-client", null]) {
+    const app = await start({ workers: 0, scansPerMinute: 1, clientHeader });
+    const codes = [];
+    for (const address of ["192.0.2.1", "192.0.2.1", "192.0.2.2"]) codes.push(await send(app, address));
+    expect(codes).toEqual(clientHeader ? [400, 429, 400] : [400, 429, 429]);
+  }
+});
+
 test("knowing an id gives another visitor nothing", async () => {
   const app = await start();
   const call = browser(app);

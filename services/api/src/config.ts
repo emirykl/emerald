@@ -39,6 +39,8 @@ export function loadConfig() {
     maxPages: integer("MAX_PAGES", 200),
     /** Reverse proxies in front of the API whose X-Forwarded-For is trusted. */
     trustProxy: integer("TRUST_PROXY", 0),
+    /** Header in which the web app names its visitor. Only for an API that nobody else can reach. */
+    clientHeader: process.env.CLIENT_IP_HEADER?.toLowerCase() || null,
     secureCookie: process.env.COOKIE_SECURE === "true",
     log: process.env.LOG !== "off",
   };
