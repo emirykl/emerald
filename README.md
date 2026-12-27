@@ -12,6 +12,8 @@ It only reads. It needs no wallet connection and no secret key.
 
 ![A report recorded on Testnet: the events add up to 700 shares, the contract reports 850](docs/images/report.jpg)
 
+[Watch the 38 second introduction](https://youtu.be/gkiUSNQNz24) · [`emerald-sdk` on npm](https://www.npmjs.com/package/emerald-sdk)
+
 [Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Demo](#the-demo-scenario) · [CLI and CI](#replay-a-report) · [SDK](#typescript-sdk) · [API](#http-api) · [Limits](#limits)
 
 ## Why
@@ -44,6 +46,14 @@ Emerald makes that difference visible before a token is released or listed:
 | **INCONCLUSIVE** | Evidence is missing or cannot be read. A reason code says what | 2 |
 
 A technical failure, such as an unreachable server or a modified bundle, is not a result. The CLI exits with 3.
+
+What to do with each result:
+
+| Result | Token developer | Wallet or index developer |
+| --- | --- | --- |
+| **MATCH** | Events explain the balance in this range. Keep the bundle as a regression test | Deriving the balance worked for this address and range |
+| **MISMATCH** | Open the first ledger that differs. Publish the missing event, or document that shares change by design | Read this balance from the contract |
+| **INCONCLUSIVE** | Read the reason code, then scan again from a newer starting point | Do not decide yet |
 
 A result covers one address, one contract and one ledger range. A difference does not prove a vulnerability or a loss: a legitimate share model can cause it.
 
@@ -197,7 +207,16 @@ const { report } = await emerald.getReport("sample-silent-accrual");
 console.log(report.status, formatAmount(report.deltaRaw!, report.decimals!, "en"));
 ```
 
-See [packages/sdk](packages/sdk/README.md) for scans, sessions and the full list of exports.
+| Export | Purpose |
+| --- | --- |
+| `createClient` | Typed client for the HTTP API |
+| `EmeraldApiError` | Error with the status and code of a failed request |
+| `formatAmount`, `formatLedger`, `shortId` | Exact amounts without floating point, ledger numbers and shortened addresses |
+| `compareBlock` | Says whether two reports can be compared, and why not |
+| `recordEntry`, `recordCommand` | Prepare the optional on-chain record |
+| `emerald-sdk/schema.json` | JSON Schema of every request and response |
+
+See [packages/sdk](packages/sdk/README.md) for scans and sessions.
 
 ## HTTP API
 
