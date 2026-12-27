@@ -11,7 +11,7 @@ Emerald helps Stellar developers test whether a wallet can reconstruct a token b
 - Evidence bundles that replay offline with fixed exit codes for CI
 - A lab that compares a token release with its corrected version
 - Optional on-chain record of a report digest, signed by the publisher
-- `emerald-sdk`, a typed TypeScript client
+- `emerald-sdk`, a typed TypeScript client, published on npm
 - Read-only MCP tools
 
 ## Roadmap
@@ -24,7 +24,7 @@ Mainnet, asset discovery, long-term event archive, notifications.
 - [x] Install from a clean clone, with and without Docker (`docs/pilot.md`)
 - [x] Check the README links
 - [x] Say in `docs/pilot.md` that there was no outside trial
-- [ ] Publish `emerald-sdk` to npm
+- [x] Publish [`emerald-sdk`](https://www.npmjs.com/package/emerald-sdk) to npm
 - [ ] 28 December: run `pnpm testnet:demo` and `pnpm testnet:smoke`. The recording of 22 December leaves the RPC history window on 29 December. Update the contract links in `README.md` and tag the result
 
 A demo video is not required.
