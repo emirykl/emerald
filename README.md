@@ -10,11 +10,17 @@ Emerald adds a token's events to a trusted starting balance, reads the balance f
 
 It only reads. It needs no wallet connection and no secret key.
 
+Built for the [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit) hackathon. Runs on Stellar Testnet.
+
 ![A report recorded on Testnet: the events add up to 700 shares, the contract reports 850](docs/images/report.jpg)
 
 [Watch the 38 second introduction](https://youtu.be/gkiUSNQNz24) · [`emerald-sdk` on npm](https://www.npmjs.com/package/emerald-sdk)
 
-[Why](#why) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Demo](#the-demo-scenario) · [CLI and CI](#replay-a-report) · [SDK](#typescript-sdk) · [API](#http-api) · [Limits](#limits)
+**Understand:** [Why](#why) · [Screens](#screens) · [Results](#results) · [How it works](#how-it-works) · [A recorded example](#a-recorded-example) · [Limits](#limits)
+
+**Use:** [Quick start](#quick-start) · [Five minute tour](#five-minute-tour) · [CLI and CI](#replay-a-report) · [SDK](#typescript-sdk) · [API](#http-api) · [MCP](#mcp-server) · [Troubleshooting](#troubleshooting)
+
+**Inspect:** [On Testnet](#on-testnet) · [Security and privacy](#security-and-privacy) · [Measurements](#measurements) · [Tests](#tests) · [Repository](#repository)
 
 ## Why
 
@@ -36,6 +42,15 @@ Emerald makes that difference visible before a token is released or listed:
 | Replay a report offline or fail a build | The [`emerald` CLI](#replay-a-report) and the [workflow example](examples/github-actions/emerald.yml) |
 | Read reports from your own code | [`emerald-sdk`](#typescript-sdk) on npm, or the [HTTP API](#http-api) |
 | Ask from an AI assistant | The read-only [MCP server](#mcp-server) |
+
+## Screens
+
+| Scan | Lab |
+| --- | --- |
+| ![The scan page with a token field and a green emerald](docs/images/scan.jpg) | ![The lab page with a scenario, a run button and the expected result](docs/images/lab.jpg) |
+| Choose a sample or enter a contract and an address | Run a scenario, compare two token versions, check a bundle in your browser |
+
+A report shows both balances, the first ledger that differs, every step and the evidence behind it.
 
 ## Results
 
@@ -74,6 +89,14 @@ For live scans on Stellar Testnet:
 ```sh
 APP_MODE=testnet docker compose up --build
 ```
+
+### Five minute tour
+
+1. Open http://localhost:3000/scan, keep **Emerald LP · Missing event**, then choose **Use sample address** and **Compare**. The events give 700, the contract 850.
+2. In **Steps**, look at the row **No event**. That is where the balances separate.
+3. Choose **Download evidence**. The zip file contains everything the result is based on.
+4. Open **Lab**, go to **Check a bundle** and select that file. Your browser checks the digests and uploads nothing.
+5. In **Compare versions**, put **Missing event** before and **Fixed version** after. The fixed token publishes the missing `mint` and both sides read 850.
 
 ### Without Docker
 
@@ -117,6 +140,17 @@ difference = B1 − index
 
 All amounts are i128 with checked arithmetic. JSON carries them as decimal strings, and TypeScript uses `BigInt`.
 
+### How Emerald uses Stellar
+
+| Part of Stellar | Use |
+| --- | --- |
+| Soroban contracts | An observer that returns balance and ledger from one call, an optional report registry, and the demo tokens |
+| `simulateTransaction` | Runs the observer without submitting a transaction |
+| `getEvents` | The token's history, page by page |
+| `getLedgers` | The hash of the ledger a reading was taken at, which reveals a network reset |
+| Raw XDR | Events are stored as the server returned them and decoded in Rust |
+| Token interface | `balance`, `decimals`, and the `transfer`, `mint`, `burn` and `clawback` events |
+
 ### What keeps a result honest
 
 - **One rule set.** The web app, the CLI and CI run the same engine binary. TypeScript never decides a status.
@@ -140,25 +174,42 @@ All amounts are i128 with checked arithmetic. JSON carries them as decimal strin
 
 [docs/architecture.md](docs/architecture.md) covers the engine, the queue, security, measurements and the differences from the PRD.
 
-## The demo scenario
+## A recorded example
 
-Start with 1,000 shares, send 200, accrue 150, send 100.
+The demo starts with 1,000 shares, sends 200, accrues 150 and sends 100. This is what happened on Testnet on 27 December 2026 with a token that publishes no event for the accrual:
 
-| Bundle | Token | Index | Contract | Result |
+| Ledger | Action | Transaction | Events say | Contract says | Difference |
+| --- | --- | --- | --- | --- | --- |
+| 6,462,845 | Starting balance | [`b71047…2502`](https://stellar.expert/explorer/testnet/tx/b71047ff4653840ec4e8b383dbf64627481739af4ea97f999e11db9d18632502) | 1,000 | 1,000 | 0 |
+| 6,462,846 | Send 200 | [`5624f5…9398`](https://stellar.expert/explorer/testnet/tx/5624f50160bf1fcaaca5fb588bf5406354d1d06f01095df1dbac561f7c089398) | 800 | 800 | 0 |
+| 6,462,847 | Accrue 150, **no event** | [`932245…08cb`](https://stellar.expert/explorer/testnet/tx/9322457b84e99951245f4a9d684f70c714eed08b5c4e207093129a87b3a408cb) | 800 | 950 | **+150** |
+| 6,462,848 | Send 100 | [`4e3d96…d5a0`](https://stellar.expert/explorer/testnet/tx/4e3d9668bfaafa94cddac7ebd9a34c565137a2f883106a2955d1e7aa8e8bd5a0) | 700 | 850 | **+150** |
+
+The later transfer is correct in both records, so the difference stays at 150 shares. Nothing in the event stream points to it.
+
+Six bundles are part of the repository:
+
+| Bundle | Token | Events | Contract | Result |
 | --- | --- | --- | --- | --- |
 | `silent-accrual` | accrues without an event | 700 | 850 | MISMATCH +150 |
 | `compliant-accrual` | publishes the missing `mint` | 850 | 850 | MATCH |
 | `standard` | plain `mint` | 850 | 850 | MATCH |
 | `missing-history` | one ledger of events is missing | unknown | 850 | INCONCLUSIVE |
+| `testnet-silent-accrual` | recorded on Testnet | 700 | 850 | MISMATCH +150 |
+| `testnet-compliant-accrual` | recorded on Testnet | 850 | 850 | MATCH |
 
-These four come from running the contracts in the Soroban test host. The next two were recorded on Testnet on 27 December 2026:
+The first four come from running the contracts in the Soroban test host.
 
-| Bundle | Contract | Result |
+### On Testnet
+
+| Contract | Address | Source |
 | --- | --- | --- |
-| `testnet-silent-accrual` | [`CCRDJE…WY2SPH`](https://stellar.expert/explorer/testnet/contract/CCRDJETWTSTPETQ4FCMM2VKZO7ISETU2R3YHIL4LZ4S5P4JXHBWY2SPH) | MISMATCH +150 |
-| `testnet-compliant-accrual` | [`CB4TNX…KYHOLS`](https://stellar.expert/explorer/testnet/contract/CB4TNXLR26S6IJLLVVEMUDSBSBQMDQQSQTLBBYLUA2OGTWCCQAKYHOLS) | MATCH |
+| Observer | [`CCH2NW…TDYHHW`](https://stellar.expert/explorer/testnet/contract/CCH2NWSNUA45CLNY3CDSGFIJ6ZFQUT5Z6763UUMATPYHPLEELPTDYHHW) | [`contracts/observer`](contracts/observer) |
+| Report registry | [`CAHU3A…3SAJWQ`](https://stellar.expert/explorer/testnet/contract/CAHU3AHNZRCHOWBU4NB6YTQB4XR6RGAMU2IIROLRNE7NQ3R2JR3SAJWQ) | [`contracts/registry`](contracts/registry) |
+| Token without the event | [`CCRDJE…WY2SPH`](https://stellar.expert/explorer/testnet/contract/CCRDJETWTSTPETQ4FCMM2VKZO7ISETU2R3YHIL4LZ4S5P4JXHBWY2SPH) | [`contracts/fixtures/silent-accrual`](contracts/fixtures/silent-accrual) |
+| Corrected token | [`CB4TNX…KYHOLS`](https://stellar.expert/explorer/testnet/contract/CB4TNXLR26S6IJLLVVEMUDSBSBQMDQQSQTLBBYLUA2OGTWCCQAKYHOLS) | [`contracts/fixtures/compliant-accrual`](contracts/fixtures/compliant-accrual) |
 
-The accrual that publishes no event is transaction [`932245…08cb`](https://stellar.expert/explorer/testnet/tx/9322457b84e99951245f4a9d684f70c714eed08b5c4e207093129a87b3a408cb). `fixtures/testnet.json` lists every transaction and the observer contract.
+[`fixtures/testnet.json`](fixtures/testnet.json) lists every transaction. The report digest of version 1.0.0 was recorded in the registry in [`3a85fb…5248`](https://stellar.expert/explorer/testnet/tx/3a85fbce21f5575d46707c547c79d92441ff3b7ee4f22ee5a87642c8104a5248).
 
 ## Replay a report
 
@@ -187,6 +238,14 @@ A bundle is a folder of four files:
 | `events.ndjson` | The raw events, one per line, as the source returned them |
 | `manifest.json` | Network, range, versions and the SHA-256 of the other three |
 
+A changed bundle is refused:
+
+| Change | Outcome |
+| --- | --- |
+| A file is edited | `BUNDLE_MODIFIED`, exit 3 |
+| The report is edited and its digest updated | `REPORT_MISMATCH`, exit 3 |
+| Evidence and report are both rebuilt | Accepted, because digests do not show who produced a bundle |
+
 `emerald template <bundle>` prints a Rust regression test for a recognized scenario. To replay a bundle in your own repository's CI, start from [`examples/github-actions/emerald.yml`](examples/github-actions/emerald.yml).
 
 ## TypeScript SDK
@@ -204,7 +263,8 @@ import { createClient, formatAmount } from "emerald-sdk";
 
 const emerald = createClient({ baseUrl: "http://localhost:4000" });
 const { report } = await emerald.getReport("sample-silent-accrual");
-console.log(report.status, formatAmount(report.deltaRaw!, report.decimals!, "en"));
+console.log(report.status, formatAmount(report.deltaRaw!, report.decimals!, "en", { sign: true }));
+// MISMATCH +150
 ```
 
 | Export | Purpose |
@@ -216,7 +276,7 @@ console.log(report.status, formatAmount(report.deltaRaw!, report.decimals!, "en"
 | `recordEntry`, `recordCommand` | Prepare the optional on-chain record |
 | `emerald-sdk/schema.json` | JSON Schema of every request and response |
 
-See [packages/sdk](packages/sdk/README.md) for scans and sessions.
+`deltaRaw` is `null` when the result is INCONCLUSIVE. See [packages/sdk](packages/sdk/README.md) for a complete scan from Node.
 
 ## HTTP API
 
@@ -246,7 +306,13 @@ With the API running, register this command in your MCP client. Its working dire
 pnpm mcp    # EMERALD_API_URL defaults to http://127.0.0.1:4000
 ```
 
-The tools are `verify_balance`, `inspect_token` and `get_report`. Answers go to your model provider, so holder addresses are shortened by default.
+| Tool | Purpose |
+| --- | --- |
+| `verify_balance` | Scan an address and return the result. The first reading of an address stores a starting point |
+| `inspect_token` | List the event kinds a token published recently, and how many Emerald cannot interpret |
+| `get_report` | Read a sample or a report of this session |
+
+Answers go to your model provider, so holder addresses are shortened by default.
 
 ## Record a report on-chain (optional)
 
@@ -270,6 +336,25 @@ pnpm report:onchain verify fixtures/testnet-silent-accrual <publisher G address>
 | [`schema`](schema) | JSON Schema shared by the engine, the API and the SDK |
 | [`fixtures`](fixtures) | Recorded evidence bundles |
 
+## Security and privacy
+
+- Emerald never asks for a key and never signs. Addresses starting with `S` are refused before anything is stored.
+- Reports belong to an anonymous session cookie. The database keeps only its hash, and reports are deleted after 24 hours.
+- A shared link shows a redacted summary and can be revoked.
+- Tokens are treated as hostile input: event size, page count and claimed decimals are limited.
+- The containers run read-only, without Linux capabilities. Only the web port is published, and only on your machine.
+
+[docs/architecture.md](docs/architecture.md#security) lists the settings for a public server and one known gap in the content security policy.
+
+## Measurements
+
+| Scan | Runs | 95th percentile |
+| --- | --- | --- |
+| Recorded data | 40 | 0.04 s |
+| Live Testnet, a few hundred ledgers | 20 | 1.96 s |
+
+Taken on one laptop on 22 December 2026. Longer ranges need more pages. [docs/architecture.md](docs/architecture.md#measurements) has the page load times.
+
 ## Tests
 
 ```sh
@@ -281,6 +366,16 @@ pnpm testnet:smoke       # live scans, reported separately
 ```
 
 The browser tests need `pnpm --filter @emerald/web exec playwright install chromium` once. Set `TEST_DATABASE_URL` to run the store tests on PostgreSQL. **They empty that database.**
+
+## Troubleshooting
+
+| You see | Do this |
+| --- | --- |
+| Port 3000 is taken | `WEB_PORT=3100 docker compose up --build` |
+| `BASELINE_MISSING` after a first scan | Expected. The scan stored a starting point. Scan the address again after its next change |
+| `HISTORY_GAP` on a live scan of the demo tokens | The recording is older than the RPC history. Run `pnpm testnet:demo` |
+| `Build the engine first` | `pnpm engine` |
+| `pnpm` reports another version | `npm install --global pnpm@12.30.1` |
 
 ## Limits
 
