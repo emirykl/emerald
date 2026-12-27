@@ -1,34 +1,35 @@
 {
-  "recordedAt": "2026-12-22T15:09:04.140Z",
+  "recordedAt": "2026-12-27T02:18:22.762Z",
   "passphrase": "Test SDF Network ; September 2015",
   "observerId": "CCH2NWSNUA45CLNY3CDSGFIJ6ZFQUT5Z6763UUMATPYHPLEELPTDYHHW",
   "contracts": {
     "testnet-silent-accrual": {
-      "contractId": "CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX",
+      "contractId": "CCRDJETWTSTPETQ4FCMM2VKZO7ISETU2R3YHIL4LZ4S5P4JXHBWY2SPH",
       "codeHash": "fcc970868e66d3c806c071311dcd8cd7fa1b430b9fc3151f51430ad474507c8a",
       "transactions": {
-        "deploy": "c130377fc443b1d8aee16c5b7f49f85157136e5162bd5b55e52b9b1892b50a84",
-        "mint": "6a9a10f9d25951b191cdd40562273e5dbae3dca6dc98940298732101fd9c3119",
-        "transfer_out_200": "14efa122c36a1f1cc406a039fa25ee30c28ebcf7206833379a649ccdc00ee360",
-        "accrue_150": "541153ea9ee0a0745a35f90cee722e593b73c0ef4108af08d725eb9b05e16a58",
-        "transfer_out_100": "28af8bb15e69407353413d3ddbd8a705f381f29b4c319b2a7135309c4097315a"
+        "deploy": "036493e0a401c75044605d1ec69aa468077f877f0bb0893ff1b7c775f0c2a035",
+        "mint": "b71047ff4653840ec4e8b383dbf64627481739af4ea97f999e11db9d18632502",
+        "transfer_out_200": "5624f50160bf1fcaaca5fb588bf5406354d1d06f01095df1dbac561f7c089398",
+        "accrue_150": "9322457b84e99951245f4a9d684f70c714eed08b5c4e207093129a87b3a408cb",
+        "transfer_out_100": "4e3d9668bfaafa94cddac7ebd9a34c565137a2f883106a2955d1e7aa8e8bd5a0"
       }
     },
     "testnet-compliant-accrual": {
-      "contractId": "CAZXZTWLFQCYFFC6EX3CNTE2PYJSRDUL4ZSMIKIRAGUJARWGTILDYFUP",
+      "contractId": "CB4TNXLR26S6IJLLVVEMUDSBSBQMDQQSQTLBBYLUA2OGTWCCQAKYHOLS",
       "codeHash": "d118dd5d16fda221a353c65a9b46f839a6f9d4710d43e9b7491f769fd8286f3e",
       "transactions": {
-        "deploy": "8be7e0a37cd08ca70750950e34e499fa369be7de138ec1f4e8ef6f6947264b66",
-        "mint": "e62a0157ee54922de1d78c09bb6f4cec2c3109e66ce71d343afd91fdd35c376f",
-        "transfer_out_200": "0b38551ba7cdd2fe2df6108d6e9b8c86519b3ee9b401217587754d63a96bae05",
-        "accrue_150": "1e977459cbc336d1c029337b34b5020b6797cb7781ef16a61f51b24a125c1aa4",
-        "transfer_out_100": "8299991ca0e3a7759a63de39778e30c1570412eea8606c20e3f59c5f2adf3715"
+        "deploy": "5bfc5dfd4cda4a0495471811093ffce18e80bdb1c8f8df239f949ca3d940df90",
+        "mint": "1d31699d6f4cb4c7d04d114ea24bb3313bcb15109da09792a9393ff2d114951b",
+        "transfer_out_200": "9abfd3ed2d7141e857bc0cac664ca69a45e5773ae39d9a4ea6913c406aebd7ce",
+        "accrue_150": "b317c33ff20654c364137d81079689a3fc6fbb36c5419713908f39eec799e6ad",
+        "transfer_out_100": "1fbf7c845b88def6db5b2d644d45881e8b904cc3d77e70874850c86c28daf0e5"
       }
     }
   },
   "registryId": "CAHU3AHNZRCHOWBU4NB6YTQB4XR6RGAMU2IIROLRNE7NQ3R2JR3SAJWQ",
   "record": {
-    "report": "testnet-silent-accrual",
+    "report": "testnet-silent-accrual in v1.0.0",
+    "digest": "640a9bd36cea2f2011288170afeabb5dbe0283edb14e742fac5376e66cd9f0d7",
     "publisher": "GASY52ZFVBA2UFWZFKQWB5KSRNEJ6WFYQYGECBPZTLJM76KXLK3I6CNZ",
     "transaction": "3a85fbce21f5575d46707c547c79d92441ff3b7ee4f22ee5a87642c8104a5248"
   }

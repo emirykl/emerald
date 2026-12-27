@@ -151,14 +151,14 @@ Start with 1,000 shares, send 200, accrue 150, send 100.
 | `standard` | plain `mint` | 850 | 850 | MATCH |
 | `missing-history` | one ledger of events is missing | unknown | 850 | INCONCLUSIVE |
 
-These four come from running the contracts in the Soroban test host. The next two were recorded on Testnet on 22 December 2026:
+These four come from running the contracts in the Soroban test host. The next two were recorded on Testnet on 27 December 2026:
 
 | Bundle | Contract | Result |
 | --- | --- | --- |
-| `testnet-silent-accrual` | [`CCL76L…IN5UPX`](https://stellar.expert/explorer/testnet/contract/CCL76LP6XTLFQFM3PKFDOSXFYGUXIYADLAB3YXGWGNGHGWGNTYIN5UPX) | MISMATCH +150 |
-| `testnet-compliant-accrual` | [`CAZXZT…LDYFUP`](https://stellar.expert/explorer/testnet/contract/CAZXZTWLFQCYFFC6EX3CNTE2PYJSRDUL4ZSMIKIRAGUJARWGTILDYFUP) | MATCH |
+| `testnet-silent-accrual` | [`CCRDJE…WY2SPH`](https://stellar.expert/explorer/testnet/contract/CCRDJETWTSTPETQ4FCMM2VKZO7ISETU2R3YHIL4LZ4S5P4JXHBWY2SPH) | MISMATCH +150 |
+| `testnet-compliant-accrual` | [`CB4TNX…KYHOLS`](https://stellar.expert/explorer/testnet/contract/CB4TNXLR26S6IJLLVVEMUDSBSBQMDQQSQTLBBYLUA2OGTWCCQAKYHOLS) | MATCH |
 
-The accrual that publishes no event is transaction [`541153…6a58`](https://stellar.expert/explorer/testnet/tx/541153ea9ee0a0745a35f90cee722e593b73c0ef4108af08d725eb9b05e16a58). `fixtures/testnet.json` lists every transaction and the observer contract.
+The accrual that publishes no event is transaction [`932245…08cb`](https://stellar.expert/explorer/testnet/tx/9322457b84e99951245f4a9d684f70c714eed08b5c4e207093129a87b3a408cb). `fixtures/testnet.json` lists every transaction and the observer contract.
 
 ## Replay a report
 
