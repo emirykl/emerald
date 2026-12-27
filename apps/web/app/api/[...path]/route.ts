@@ -35,6 +35,9 @@ async function forward(request: Request, { params }: Context): Promise<Response>
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // The last entry comes from the proxy nearest to this server.
+  const visitor = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (visitor) headers.set("x-emerald-client", visitor);
   const hasBody = request.method !== "GET" && request.headers.has("content-type");
   const body = hasBody ? await readBody(request) : undefined;
   if (body === null) return failure(413, "INVALID_REQUEST");

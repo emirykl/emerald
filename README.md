@@ -14,7 +14,7 @@ Built for the [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar
 
 ![A report recorded on Testnet: the events add up to 700 shares, the contract reports 850](docs/images/report.jpg)
 
-[Watch the 38 second introduction](https://youtu.be/gkiUSNQNz24) · [`emerald-sdk` on npm](https://www.npmjs.com/package/emerald-sdk)
+**[Open the live app](https://emerald-protocol.vercel.app)** · [Watch the 38 second introduction](https://youtu.be/gkiUSNQNz24) · [`emerald-sdk` on npm](https://www.npmjs.com/package/emerald-sdk)
 
 **Understand:** [Why](#why) · [Screens](#screens) · [Results](#results) · [How it works](#how-it-works) · [A recorded example](#a-recorded-example) · [Limits](#limits)
 
@@ -74,7 +74,7 @@ A result covers one address, one contract and one ledger range. A difference doe
 
 ## Quick start
 
-With Docker:
+Use the [live app](https://emerald-protocol.vercel.app) on Stellar Testnet, or run your own copy with Docker:
 
 ```sh
 git clone https://github.com/emirykl/emerald.git
@@ -256,7 +256,7 @@ A changed bundle is refused:
 npm install emerald-sdk
 ```
 
-The client talks to an Emerald API that you run yourself. There is no public server. This example uses `pnpm dev`. With Docker Compose the address is `http://localhost:3000/api`.
+The client talks to an Emerald API. Use the live app at `https://emerald-protocol.vercel.app/api`, or run your own. This example uses `pnpm dev`. With Docker Compose the address is `http://localhost:3000/api`.
 
 ```ts
 import { createClient, formatAmount } from "emerald-sdk";
