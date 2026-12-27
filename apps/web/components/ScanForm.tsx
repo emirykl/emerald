@@ -29,6 +29,8 @@ export function ScanForm({ info }: { info: AppInfo }) {
   useEffect(() => {
     if (badField === "account") accountInput.current?.focus();
     if (badField === "contractId") contractInput.current?.focus();
+    // `invalid` is listed so that a second attempt with the same bad field moves the focus again.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [badField, invalid]);
 
   function submit(event: FormEvent) {

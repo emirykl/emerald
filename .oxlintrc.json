@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "nextjs", "jsx-a11y", "vitest"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eslint/eqeqeq": "error",
+    "typescript/no-explicit-any": "error",
+    // Vitest accepts a message as the second argument.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    "vitest/require-to-throw-message": "off",
+    // Live regions and the animated sheet keep their explicit roles.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // A code block that scrolls must be reachable with the keyboard.
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "tags": ["pre"], "roles": ["tabpanel"] }]
+  },
+  "overrides": [{ "files": ["**/test/**"], "rules": { "typescript/no-explicit-any": "off" } }]
+}

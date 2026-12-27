@@ -45,6 +45,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter emerald-sdk generate --check
       - run: pnpm audit --prod --audit-level high
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - name: Store tests on PostgreSQL

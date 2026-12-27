@@ -2,6 +2,8 @@ import { readdir, readFile } from "node:fs/promises";
 import { PGlite, types } from "@electric-sql/pglite";
 import pg from "pg";
 
+// The columns depend on the query. Callers name the ones they read.
+// oxlint-disable-next-line typescript/no-explicit-any
 export type Row = Record<string, any>;
 export type Query = <T extends Row = Row>(sql: string, params?: unknown[]) => Promise<T[]>;
 
@@ -45,11 +47,8 @@ function postgres(url: string): Db {
 async function embedded(): Promise<Db> {
   const lite = await PGlite.create({ parsers: { [types.NUMERIC]: (value: string) => value } });
   return {
-    query: async (sql, params) => (await lite.query(sql, params as any[])).rows as any,
-    tx: (work) =>
-      lite.transaction((t) =>
-        work(async (sql, params) => (await t.query(sql, params as any[])).rows as any),
-      ) as Promise<any>,
+    query: async <T extends Row>(sql: string, params?: unknown[]) => (await lite.query<T>(sql, params)).rows,
+    tx: (work) => lite.transaction((t) => work(async <T extends Row>(sql: string, params?: unknown[]) => (await t.query<T>(sql, params)).rows)),
     close: () => lite.close(),
   };
 }
